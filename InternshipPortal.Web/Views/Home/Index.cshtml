@@ -120,7 +120,7 @@
 </form>
 
 <!-- ========== Số liệu ========== -->
-<section class="mb-5" aria-label="Số liệu hệ thống">
+<section class="home-section" aria-label="Số liệu hệ thống">
     <div class="row g-3">
         @foreach (var s in stats)
         {
@@ -138,7 +138,7 @@
 </section>
 
 <!-- ========== Việc làm (tab) ========== -->
-<section class="mb-5">
+<section class="home-section">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
         <ul class="nav job-tabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -190,7 +190,7 @@
 </section>
 
 <!-- ========== Banner quảng bá ========== -->
-<section class="mb-5">
+<section class="home-section">
     <div class="row g-3">
         <div class="col-lg-6">
             <div class="promo-banner" style="--bg:url('/img/photos/interview.jpg')">
@@ -214,7 +214,7 @@
 <!-- ========== Ngành nghề ========== -->
 @if (Model.Majors.Any())
 {
-    <section class="mb-5">
+    <section class="home-section">
         <div class="eyebrow mb-2">Ngành nghề</div>
         <h2 class="section-title mb-3">Thực tập theo ngành</h2>
         <div class="row g-3">
@@ -235,7 +235,7 @@
 <!-- ========== Nhà tuyển dụng hàng đầu ========== -->
 @if (Model.TopEmployers.Any())
 {
-    <section class="mb-5">
+    <section class="home-section">
         <div class="eyebrow mb-2">Đối tác</div>
         <h2 class="section-title mb-3">Nhà tuyển dụng hàng đầu</h2>
         <div class="row g-3">
@@ -254,7 +254,7 @@
 }
 
 <!-- ========== Giới thiệu ========== -->
-<section class="mb-5" id="gioi-thieu">
+<section class="home-section" id="gioi-thieu">
     <div class="row align-items-center g-4">
         <div class="col-lg-5 order-lg-2">
             <div class="photo-collage">
@@ -290,7 +290,7 @@
 </section>
 
 <!-- ========== Dành cho ai ========== -->
-<section class="mb-5">
+<section class="home-section">
     <div class="row g-4 align-items-center">
     <div class="col-lg-4">
         <div class="eyebrow mb-2">Dành cho ai</div>
@@ -321,7 +321,7 @@
 </section>
 
 <!-- ========== Quy trình ========== -->
-<section class="mb-5">
+<section class="home-section">
     <div class="text-center mb-4">
         <div class="eyebrow mb-2">Quy trình</div>
         <h2 class="section-title">4 bước của một kỳ thực tập</h2>
@@ -342,7 +342,7 @@
 </section>
 
 <!-- ========== Đánh giá của sinh viên ========== -->
-<section class="mb-5" id="danh-gia">
+<section class="home-section" id="danh-gia">
     <div class="text-center mb-4">
         <div class="eyebrow mb-2">Đánh giá</div>
         <h2 class="section-title">Sinh viên nói gì về kỳ thực tập</h2>
@@ -412,7 +412,7 @@
 </section>
 
 <!-- ========== Câu hỏi thường gặp ========== -->
-<section class="mb-5" id="hoi-dap">
+<section class="home-section" id="hoi-dap">
     <div class="text-center mb-4">
         <div class="eyebrow mb-2">Hỏi đáp</div>
         <h2 class="section-title">Câu hỏi thường gặp</h2>

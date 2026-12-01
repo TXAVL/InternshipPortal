@@ -27,47 +27,58 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <!-- Header / Navbar -->
-    <header>
-        <nav class="navbar navbar-expand-xxl navbar-dark bg-primary shadow-sm">
+    <header class="site-header" id="siteHeader">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
             <div class="container">
                 <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-mortarboard-fill fs-4"></i>
                     <span class="text-uppercase">@SiteStore.Current.OrganizationName</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Mở menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-xxl-0">
-                        @if (isAdmin)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @NavActive("Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index">Tổng quan</a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link @NavActive("Job")" asp-area="" asp-controller="Job" asp-action="Index">Tin tuyển dụng</a>
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item dropdown nav-hover">
+                            <a class="nav-link dropdown-toggle @NavActive("Home")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Giới thiệu</a>
+                            <ul class="dropdown-menu nav-menu">
+                                <li><a class="dropdown-item" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i><span>Trang chủ<small>Tổng quan cổng thực tập</small></span></a></li>
+                                <li><a class="dropdown-item" asp-controller="Home" asp-action="Index" asp-fragment="gioi-thieu"><i class="bi bi-info-circle"></i><span>Về @SiteStore.Current.OrganizationName<small>Đơn vị và hệ thống</small></span></a></li>
+                                <li><a class="dropdown-item" asp-controller="Home" asp-action="Index" asp-fragment="danh-gia"><i class="bi bi-chat-heart"></i><span>Đánh giá của sinh viên<small>Cảm nhận sau kỳ thực tập</small></span></a></li>
+                                <li><a class="dropdown-item" asp-controller="Home" asp-action="Index" asp-fragment="hoi-dap"><i class="bi bi-question-circle"></i><span>Câu hỏi thường gặp<small>Đăng ký, nộp hồ sơ, chấm điểm</small></span></a></li>
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link @NavActive("Company")" asp-area="" asp-controller="Company" asp-action="Index">Doanh nghiệp</a>
+                        <li class="nav-item dropdown nav-hover">
+                            <a class="nav-link dropdown-toggle @(currentController is "Job" or "Company" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Việc làm</a>
+                            <ul class="dropdown-menu nav-menu">
+                                <li><a class="dropdown-item" asp-controller="Job" asp-action="Index"><i class="bi bi-briefcase"></i><span>Tin tuyển dụng<small>Tất cả vị trí thực tập đang mở</small></span></a></li>
+                                <li><a class="dropdown-item" asp-controller="Company" asp-action="Index"><i class="bi bi-buildings"></i><span>Doanh nghiệp<small>Đối tác tuyển thực tập sinh</small></span></a></li>
+                                @if (isStaff)
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Job" asp-action="Create"><i class="bi bi-plus-circle"></i><span>Đăng tin mới<small>Tạo vị trí thực tập</small></span></a></li>
+                                }
+                            </ul>
                         </li>
                         @if (isStaff)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link @NavActive("Application")" asp-area="" asp-controller="Application" asp-action="Index">Quản lý ứng tuyển</a>
-                            </li>
-                        }
-                        @if (isStaff)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @NavActive("Evaluation")" asp-area="" asp-controller="Evaluation" asp-action="Index">Đánh giá &amp; Chấm điểm</a>
-                            </li>
-                        }
-                        @if (isStaff)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @NavActive("Report")" asp-area="" asp-controller="Report" asp-action="Index">Nhật ký thực tập</a>
+                            <li class="nav-item dropdown nav-hover">
+                                <a class="nav-link dropdown-toggle @(currentController is "Dashboard" or "Application" or "Report" or "Evaluation" or "Settings" ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Quản lý</a>
+                                <ul class="dropdown-menu nav-menu">
+                                    @if (isAdmin)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i><span>Tổng quan<small>Số liệu, duyệt nhanh hồ sơ</small></span></a></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-controller="Application" asp-action="Index"><i class="bi bi-file-earmark-person"></i><span>Quản lý ứng tuyển<small>Hồ sơ, CV, trạng thái</small></span></a></li>
+                                    <li><a class="dropdown-item" asp-controller="Report" asp-action="Index"><i class="bi bi-journal-text"></i><span>Nhật ký thực tập<small>Báo cáo tuần, nhận xét</small></span></a></li>
+                                    <li><a class="dropdown-item" asp-controller="Evaluation" asp-action="Index"><i class="bi bi-award"></i><span>Đánh giá &amp; Chấm điểm<small>Điểm cuối kỳ 40/60</small></span></a></li>
+                                    @if (isAdmin)
+                                    {
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i><span>Cài đặt hệ thống<small>Tên đơn vị, thông báo, đăng ký</small></span></a></li>
+                                    }
+                                </ul>
                             </li>
                         }
                         @if (isStudent)
@@ -77,13 +88,7 @@
                             </li>
                         }
                     </ul>
-                    <div class="d-flex flex-wrap flex-xxl-nowrap align-items-center gap-2 pb-2 pb-xxl-0">
-                        @if (isStaff)
-                        {
-                            <a asp-area="" asp-controller="Job" asp-action="Create" class="btn btn-outline-light btn-sm px-3 fw-semibold">
-                                <i class="bi bi-plus-lg me-1"></i>Đăng tin
-                            </a>
-                        }
+                    <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 pb-2 pb-lg-0">
                         <partial name="_UserMenu" />
                     </div>
                 </div>
