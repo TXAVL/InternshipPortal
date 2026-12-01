@@ -211,82 +211,102 @@ def get_repo_slug() -> tuple[str, str, str]:
     return url, m.group(1), m.group(2)
 
 
+def last_commit_text() -> tuple[str, str]:
+    """Tiêu đề + nội dung của commit mới nhất (do make-commit-msg.py sinh theo file thay đổi)."""
+    fmt = subprocess.run(["git", "log", "-1", "--format=%s%n%b"], capture_output=True, text=True, encoding="utf-8").stdout
+    subject, _, body = fmt.partition("\n")
+    return subject.strip(), body.strip()
+
+
+def push_branch(token: str, owner: str, repo: str, login: str, branch: str) -> str:
+    """Đẩy nhánh lên repo gốc; nếu tài khoản không có quyền ghi thì fork về tài khoản đó rồi đẩy lên fork.
+    Trả về giá trị 'head' dùng để tạo PR (branch hoặc login:branch)."""
+    url = f"https://x-access-token:{token}@github.com/{owner}/{repo}.git"
+    res = subprocess.run(["git", "push", url, f"{branch}:{branch}", "--force"], capture_output=True, text=True)
+    if res.returncode == 0:
+        print(f"[OK] Da push nhanh {branch} len {owner}/{repo}.")
+        return branch
+
+    err = (res.stderr or "").replace(token, "***")
+    denied = ("403" in err or "denied" in err.lower()) and login and login.lower() != owner.lower()
+    if not denied:
+        print(f"[ERROR] Loi khi day code: {err}")
+        sys.exit(1)
+
+    print(f"[INFO] Tai khoan '{login}' khong co quyen push vao {owner}/{repo}. Dang fork ve {login}/{repo}...")
+    headers = {"Authorization": f"Bearer {token}"}
+    status, fork = http_json(f"https://api.github.com/repos/{owner}/{repo}/forks", method="POST", data={}, headers=headers)
+    if status not in (200, 201, 202):
+        print(f"[ERROR] Khong fork duoc repo: {fork.get('message')}")
+        sys.exit(1)
+    fork_repo = fork.get("name", repo)
+    fork_url = f"https://x-access-token:{token}@github.com/{login}/{fork_repo}.git"
+    for attempt in range(6):  # GitHub can vai giay de tao xong fork
+        if attempt:
+            time.sleep(3)
+        res = subprocess.run(["git", "push", fork_url, f"{branch}:{branch}", "--force"], capture_output=True, text=True)
+        if res.returncode == 0:
+            print(f"[OK] Da push nhanh {branch} len fork {login}/{fork_repo}.")
+            return f"{login}:{branch}"
+    print(f"[ERROR] Khong push duoc len fork: {(res.stderr or '').replace(token, '***')}")
+    sys.exit(1)
+
+
 def main():
     print("===================================================")
-    print(" [1/3] Kiem tra uy quyen GitHub...")
+    print(" [1/3] Kiem tra uy quyen GitHub (ma thiet bi)...")
     print("===================================================")
     token, user = get_token()
+    login = user.get("login", "")
 
     print("\n===================================================")
     print(" [2/3] Day ma nguon len GitHub...")
     print("===================================================")
-    remote_url, owner, repo = get_repo_slug()
-    branch = sys.argv[1] if len(sys.argv) > 1 else "feature/day-2-auth-ui"
-
-    auth_push_url = f"https://x-access-token:{token}@github.com/{owner}/{repo}.git"
-    print(f"Dang day nhanh {branch} len {owner}/{repo}...")
-    push_res = subprocess.run(
-        ["git", "push", auth_push_url, f"{branch}:{branch}", "--force"],
-        capture_output=True, text=True
-    )
-
-    if push_res.returncode != 0:
-        print(f"[ERROR] Loi khi day code: {push_res.stderr}")
-        sys.exit(1)
-    print(f"[OK] Da push thanh cong nhanh {branch}!")
+    _, owner, repo = get_repo_slug()
+    branch = sys.argv[1] if len(sys.argv) > 1 else "feature/ui-01-12"
+    head = push_branch(token, owner, repo, login, branch)
 
     print("\n===================================================")
-    print(" [3/3] Tu dong tao Pull Request vao main...")
+    print(" [3/3] Tao Pull Request vao nhanh chinh...")
     print("===================================================")
-
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json"
-    }
-
-    # Lấy base branch mặc định
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
     _, repo_info = http_json(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
     base_branch = repo_info.get("default_branch", "main")
 
-    # Kiểm tra xem PR đã mở chưa
-    status, pulls = http_json(
-        f"https://api.github.com/repos/{owner}/{repo}/pulls?head={owner}:{branch}&base={base_branch}&state=open",
-        headers=headers
-    )
-
-    if isinstance(pulls, list) and len(pulls) > 0:
-        print(f"\n[OK] Pull Request da co san tren GitHub:")
+    head_query = head if ":" in head else f"{owner}:{head}"
+    _, pulls = http_json(
+        f"https://api.github.com/repos/{owner}/{repo}/pulls?head={urllib.parse.quote(head_query)}&base={base_branch}&state=open",
+        headers=headers)
+    if isinstance(pulls, list) and pulls:
+        print("\n[OK] Pull Request da co san, commit moi da duoc cap nhat vao PR:")
         print(f"     => {pulls[0]['html_url']}")
+        return
+
+    subject, body = last_commit_text()
+    pr_title = os.environ.get("PR_TITLE") or subject or "style(ui): cap nhat giao dien (01/12)"
+    raw_body = os.environ.get("PR_BODY")
+    if raw_body:
+        pr_body = raw_body.replace("\\n", "\n")
     else:
-        pr_title = os.environ.get("PR_TITLE") or "feat(auth-ui): Trau chuốt giao diện Auth, Cổng Sinh viên & Dashboard (Ngày 2)"
-        raw_body = os.environ.get("PR_BODY")
-        pr_body = raw_body.replace("\\n", "\n") if raw_body else (
-            "## 📌 Trau chuốt giao diện Ngày 2\n\n"
-            "- Giao diện Đăng nhập, Đăng ký sinh viên, Từ chối truy cập\n"
-            "- Giao diện Cổng sinh viên, Nhật ký thực tập và Dashboard thống kê\n"
-            "- Chỉ chỉnh View/CSS, không đổi logic backend"
-        )
+        pr_body = "## Thay đổi\n\n" + (body or "- Cập nhật giao diện")
+        if login:
+            pr_body += f"\n\n_Nộp bởi `{login}` qua submit-work-0112.bat_"
 
-        create_status, create_res = http_json(
-            f"https://api.github.com/repos/{owner}/{repo}/pulls",
-            method="POST",
-            data={
-                "title": pr_title,
-                "head": branch,
-                "base": base_branch,
-                "body": pr_body
-            },
-            headers=headers
-        )
-
-        if create_status == 201:
-            print(f"\n===================================================")
-            print(f" [THÀNH CÔNG] ĐÃ TỰ ĐỘNG TẠO PULL REQUEST!")
-            print(f" URL: {create_res.get('html_url')}")
-            print(f"===================================================")
-        else:
-            compare_url = f"https://github.com/{owner}/{repo}/compare/{base_branch}...{branch}?expand=1"
-            print(f"[NOTE] Link tao PR tren trinh duyet: {compare_url}")
+    status, created = http_json(
+        f"https://api.github.com/repos/{owner}/{repo}/pulls", method="POST",
+        data={"title": pr_title, "head": head, "base": base_branch, "body": pr_body}, headers=headers)
+    if status == 201:
+        print("\n===================================================")
+        print(" [THANH CONG] DA TAO PULL REQUEST!")
+        print(f" URL: {created.get('html_url')}")
+        print("===================================================")
+        try:
+            webbrowser.open(created.get("html_url"))
+        except Exception:
+            pass
+    else:
+        compare_url = f"https://github.com/{owner}/{repo}/compare/{base_branch}...{head}?expand=1"
+        print(f"[NOTE] Khong tao PR tu dong duoc ({created.get('message')}). Mo link de tao tay: {compare_url}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 param(
-    [string]$Branch = "feature/dashboard-stat-card-links"
+    [string]$Branch = "feature/ui-01-12"
 )
 
 $ErrorActionPreference = "Stop"
@@ -321,8 +321,8 @@ if ($pullsRes.Status -eq 200 -and $pullsRes.Data -and $pullsRes.Data.Count -gt 0
     exit 0
 }
 
-$prTitle = if ($env:PR_TITLE) { $env:PR_TITLE } else { "feat(dashboard): Chuyen huong khi bam 4 the thong ke" }
-$prBody = if ($env:PR_BODY) { $env:PR_BODY.Replace("\n", "`n") } else { "Cap nhat lien ket cho 4 the thong ke tren Dashboard." }
+$prTitle = if ($env:PR_TITLE) { $env:PR_TITLE } else { "style(ui): cap nhat giao dien (01/12)" }
+$prBody = if ($env:PR_BODY) { $env:PR_BODY.Replace("\n", "`n") } else { "Cap nhat giao dien (01/12)." }
 
 $createRes = Invoke-GitHubApi -Url "https://api.github.com/repos/$owner/$repo/pulls" -Method "POST" `
     -Headers $headers `
