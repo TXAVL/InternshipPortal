@@ -42,12 +42,61 @@ public class StudentPortalController : Controller
                     .ThenInclude(j => j.Company)
                 .Include(a => a.WeeklyReports)
                 .Include(a => a.Evaluation)
+                .Include(a => a.Review)
                 .OrderByDescending(a => a.Status == ApplicationStatus.Accepted)
                 .ThenByDescending(a => a.AppliedAt)
                 .ToListAsync();
         }
 
         return View(model);
+    }
+
+    // POST: /StudentPortal/SubmitReview – sinh viên đánh giá kỳ thực tập đã hoàn thành (gửi lại thì cập nhật)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SubmitReview(int applicationId, int rating, string? content)
+    {
+        var studentId = User.GetRelatedId();
+        var application = await _context.Applications
+            .Include(a => a.Evaluation)
+            .Include(a => a.Review)
+            .FirstOrDefaultAsync(a => a.Id == applicationId);
+
+        if (application == null)
+        {
+            return NotFound();
+        }
+        if (application.StudentProfileId != studentId)
+        {
+            return Forbid();
+        }
+        if (!StudentReview.CanReview(application))
+        {
+            TempData["ErrorMessage"] = "Chỉ đánh giá được sau khi hoàn thành kỳ thực tập (Khoa đã công bố điểm tổng kết).";
+            return RedirectToAction(nameof(Index));
+        }
+
+        content = content?.Trim() ?? "";
+        if (rating < 1 || rating > 5 || content.Length < 10 || content.Length > 600)
+        {
+            TempData["ErrorMessage"] = "Chọn từ 1 đến 5 sao và viết cảm nhận dài từ 10 đến 600 ký tự.";
+            return Redirect(Url.Action(nameof(Index)) + "#app-" + applicationId);
+        }
+
+        if (application.Review == null)
+        {
+            _context.StudentReviews.Add(new StudentReview { ApplicationId = application.Id, Rating = rating, Content = content });
+            TempData["SuccessMessage"] = "Cảm ơn bạn đã đánh giá kỳ thực tập!";
+        }
+        else
+        {
+            application.Review.Rating = rating;
+            application.Review.Content = content;
+            application.Review.CreatedAt = DateTime.Now;
+            TempData["SuccessMessage"] = "Đã cập nhật đánh giá của bạn.";
+        }
+        await _context.SaveChangesAsync();
+        return Redirect(Url.Action(nameof(Index)) + "#app-" + applicationId);
     }
 
     // POST: /StudentPortal/SubmitReport

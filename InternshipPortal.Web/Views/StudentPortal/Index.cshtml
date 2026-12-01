@@ -127,6 +127,36 @@ else
                                 }
                             </div>
                         </div>
+
+                        @if (StudentReview.CanReview(app))
+                        {
+                            var rv = app.Review;
+                            <div class="card border-0 mb-3 review-box">
+                                <div class="card-body">
+                                    <h4 class="h6 fw-bold mb-1"><i class="bi bi-chat-heart me-1"></i>@(rv == null ? "Đánh giá kỳ thực tập" : "Đánh giá của bạn")</h4>
+                                    <p class="small text-secondary mb-3">
+                                        @(rv == null
+                                            ? "Bạn đã hoàn thành kỳ thực tập. Chia sẻ cảm nhận để các bạn khóa sau tham khảo; đánh giá sẽ hiện trên trang chủ."
+                                            : $"Gửi lúc {rv.CreatedAt:dd/MM/yyyy HH:mm}. Bạn có thể sửa lại bất cứ lúc nào.")
+                                        @if (rv is { IsVisible: false }) { <span class="text-danger"> Khoa đang ẩn đánh giá này khỏi trang chủ.</span> }
+                                    </p>
+                                    <form asp-action="SubmitReview" method="post">
+                                        <input type="hidden" name="applicationId" value="@app.Id" />
+                                        <fieldset class="star-input mb-2">
+                                            <legend class="visually-hidden">Số sao</legend>
+                                            @for (var s = 5; s >= 1; s--)
+                                            {
+                                                <input type="radio" name="rating" value="@s" id="rate-@app.Id-@s" checked="@((rv?.Rating ?? 5) == s)" required />
+                                                <label for="rate-@app.Id-@s" title="@s sao"><i class="bi bi-star-fill"></i></label>
+                                            }
+                                        </fieldset>
+                                        <textarea name="content" class="form-control mb-2" rows="3" minlength="10" maxlength="600" required
+                                                  placeholder="Kỳ thực tập giúp bạn học được gì? Cổng thực tập có tiện không?">@rv?.Content</textarea>
+                                        <button type="submit" class="btn btn-primary btn-sm px-3">@(rv == null ? "Gửi đánh giá" : "Cập nhật đánh giá")</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
                     }
 
                     else

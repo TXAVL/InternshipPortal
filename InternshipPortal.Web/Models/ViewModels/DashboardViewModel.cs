@@ -27,6 +27,9 @@ public class DashboardViewModel
 
     public List<WeeklyReport> RecentReports { get; set; } = new();
 
+    /// <summary>Đánh giá mới nhất của sinh viên (kể cả đang ẩn) để Admin kiểm duyệt.</summary>
+    public List<StudentReview> StudentReviews { get; set; } = new();
+
     /// <summary>Hồ sơ đang chờ duyệt (cũ nhất trước) để Admin duyệt nhanh ngay trên Tổng quan.</summary>
     public List<Application> PendingApplications { get; set; } = new();
 

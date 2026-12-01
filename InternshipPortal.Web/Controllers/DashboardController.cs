@@ -65,6 +65,12 @@ public class DashboardController : Controller
                 .OrderByDescending(r => r.SubmittedAt)
                 .Take(5)
                 .ToListAsync(),
+            StudentReviews = await _context.StudentReviews
+                .Include(r => r.Application).ThenInclude(a => a.StudentProfile)
+                .Include(r => r.Application).ThenInclude(a => a.JobPost).ThenInclude(j => j.Company)
+                .OrderByDescending(r => r.CreatedAt)
+                .Take(10)
+                .ToListAsync(),
             PendingApplications = await _context.Applications
                 .Where(a => a.Status == ApplicationStatus.Pending)
                 .Include(a => a.StudentProfile)
@@ -78,6 +84,22 @@ public class DashboardController : Controller
         return View(model);
     }
 
+    // POST: /Dashboard/ToggleReview/5 – ẩn / hiện đánh giá của sinh viên trên trang chủ
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleReview(int id)
+    {
+        var review = await _context.StudentReviews.FindAsync(id);
+        if (review == null)
+        {
+            return NotFound();
+        }
+        review.IsVisible = !review.IsVisible;
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = review.IsVisible ? "Đã hiện đánh giá trên trang chủ." : "Đã ẩn đánh giá khỏi trang chủ.";
+        return Redirect(Url.Action(nameof(Index)) + "#danh-gia-sv");
+    }
+
     // POST: /Dashboard/ResetDemoData
     // Xóa sạch dữ liệu rồi nạp lại bộ dữ liệu mẫu ban đầu (tiện cho demo / bảo vệ).
     [HttpPost]
@@ -85,6 +107,7 @@ public class DashboardController : Controller
     public async Task<IActionResult> ResetDemoData()
     {
         // Xóa theo thứ tự con trước, cha sau để không vướng khóa ngoại
+        await _context.StudentReviews.ExecuteDeleteAsync();
         await _context.Evaluations.ExecuteDeleteAsync();
         await _context.WeeklyReports.ExecuteDeleteAsync();
         await _context.Applications.ExecuteDeleteAsync();

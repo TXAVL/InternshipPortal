@@ -132,6 +132,38 @@ else
     else { <div class="mb-4"></div> }
 }
 
+<h2 class="h5 fw-bold" id="danh-gia-sv">Đánh giá của sinh viên (@Model.StudentReviews.Count mới nhất)</h2>
+@if (!Model.StudentReviews.Any())
+{
+    <p class="text-secondary mb-4">Chưa có sinh viên nào đánh giá. Sinh viên đánh giá được sau khi hoàn thành kỳ thực tập và có điểm tổng kết đã công bố.</p>
+}
+else
+{
+    <div class="table-responsive card border-0 mb-4">
+    <table class="table table-hover bg-white align-middle mb-0">
+        <thead><tr><th>Sinh viên</th><th>Sao</th><th>Cảm nhận</th><th>Ngày gửi</th><th class="text-end">Trang chủ</th></tr></thead>
+        <tbody>
+            @foreach (var rv in Model.StudentReviews)
+            {
+                <tr class="@(rv.IsVisible ? "" : "text-secondary")">
+                    <td>@rv.Application.StudentProfile.FullName <span class="small text-secondary d-block">@rv.Application.JobPost.Company.CompanyName</span></td>
+                    <td class="text-nowrap review-stars">@rv.Rating <i class="bi bi-star-fill"></i></td>
+                    <td style="max-width: 420px"><div class="small" style="white-space: pre-line">@rv.Content</div></td>
+                    <td class="text-nowrap">@rv.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end">
+                        <form asp-action="ToggleReview" asp-route-id="@rv.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm @(rv.IsVisible ? "btn-outline-secondary" : "btn-outline-success")">
+                                <i class="bi @(rv.IsVisible ? "bi-eye-slash" : "bi-eye") me-1"></i>@(rv.IsVisible ? "Ẩn" : "Hiện")
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}
+
 <h2 class="h5 fw-bold">Hồ sơ theo doanh nghiệp</h2>
 <div class="table-responsive card border-0 mb-4">
 <table class="table table-hover bg-white">

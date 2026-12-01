@@ -153,5 +153,13 @@ public class SettingsDashboardTests
         Assert.Equal(8.5, ev.CompanyScore);
         Assert.Null(ev.SchoolScore);
         Assert.False(ev.IsPublished);
+
+        // 8 sinh viên mẫu đã hoàn thành kỳ: điểm đã công bố, mỗi người 1 đánh giá, đăng nhập được
+        var done = _app.Query(db => db.StudentReviews.Count(r => r.Application.StudentProfile.StudentCode.StartsWith("sv22")));
+        Assert.Equal(8, done);
+        Assert.True(_app.Query(db => db.Evaluations
+            .Where(e => e.Application.StudentProfile.StudentCode.StartsWith("sv22"))
+            .All(e => e.IsPublished && e.FinalScore != null)));
+        await Client.As(_app, "sv2201");
     }
 }

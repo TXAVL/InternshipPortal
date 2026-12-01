@@ -17,6 +17,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<WeeklyReport> WeeklyReports { get; set; } = null!;
     public DbSet<UserAccount> UserAccounts { get; set; } = null!;
     public DbSet<Evaluation> Evaluations { get; set; } = null!;
+    public DbSet<StudentReview> StudentReviews { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,6 +36,17 @@ public class ApplicationDbContext : DbContext
                   .HasForeignKey<Evaluation>(e => e.ApplicationId)
                   .OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(e => e.ApplicationId).IsUnique();
+        });
+
+        modelBuilder.Entity<StudentReview>(entity =>
+        {
+            // Mỗi kỳ thực tập (đơn trúng tuyển) chỉ có một đánh giá của sinh viên
+            entity.HasOne(r => r.Application)
+                  .WithOne(a => a.Review)
+                  .HasForeignKey<StudentReview>(r => r.ApplicationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(r => r.ApplicationId).IsUnique();
+            entity.Property(r => r.Content).HasMaxLength(600);
         });
 
         modelBuilder.Entity<WeeklyReport>(entity =>

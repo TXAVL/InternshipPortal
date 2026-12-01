@@ -28,13 +28,6 @@
         ("bi-journal-text", "Nhật ký hàng tuần", "Sinh viên trúng tuyển báo cáo mỗi tuần, Khoa và doanh nghiệp nhận xét."),
         ("bi-award", "Chấm điểm cuối kỳ", "Điểm tổng kết gồm 40% doanh nghiệp và 60% Khoa.")
     };
-    // Cảm nhận mẫu để minh họa (dữ liệu demo, không phải sinh viên thật)
-    var reviews = new (string Name, string Info, int Stars, string Text)[]
-    {
-        ("Nguyễn Minh Anh", "CNTT K17 · Thực tập Web .NET", 5, "Mình nộp CV, được mời phỏng vấn và nhận kết quả ngay trên cổng, không phải hỏi qua lại bằng email. Báo cáo tuần có nhận xét của mentor nên biết mình cần sửa gì."),
-        ("Trần Quốc Bảo", "Hệ thống thông tin K16 · Thực tập Kiểm thử", 4, "Danh sách tin rõ ràng, lọc theo ngành rất nhanh. Phần nhật ký tuần giúp mình ghi lại công việc để cuối kỳ viết báo cáo dễ hơn nhiều."),
-        ("Lê Thu Hà", "Kỹ thuật phần mềm K17 · Thực tập Front-end", 5, "Giao diện dễ dùng trên điện thoại, đổi được theme. Điểm cuối kỳ được công bố minh bạch, có cả nhận xét của doanh nghiệp và Khoa.")
-    };
     var faqs = new (string Q, string A)[]
     {
         ("Sinh viên đăng ký tài khoản thế nào?", "Bấm Đăng ký, nhập mã sinh viên, họ tên và email. Nếu Khoa tạm khóa đăng ký, hãy liên hệ văn phòng Khoa để được cấp tài khoản."),
@@ -51,18 +44,39 @@
 }
 
 <!-- ========== Banner + tìm kiếm ========== -->
-<section class="hero-band">
-    <div class="container">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-7">
-                <div class="eyebrow hero-eyebrow mb-2"><i class="bi bi-stars me-1"></i>Cổng thực tập @org</div>
-                <h1 class="mb-3">Đón lấy <span class="hero-hl">@Model.OpenJobs cơ hội thực tập</span> từ @Model.ApprovedCompanies doanh nghiệp đối tác</h1>
-                <p class="lead mb-0">Tìm vị trí phù hợp, nộp CV một chạm và theo dõi cả kỳ thực tập đến điểm cuối kỳ.</p>
+<section class="hero-band p-0">
+    <div id="heroSlider" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+        <div class="carousel-indicators">
+            @for (var s = 0; s < 3; s++)
+            {
+                <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="@s" class="@(s == 0 ? "active" : "")" aria-current="@(s == 0 ? "true" : null)" aria-label="Banner @(s + 1)"></button>
+            }
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active hero-slide" style="--bg:url('/img/photos/students-group.jpg')">
+                <div class="container">
+                    <div class="eyebrow hero-eyebrow mb-2"><i class="bi bi-stars me-1"></i>Cổng thực tập @org</div>
+                    <h1 class="mb-3">Đón lấy <span class="hero-hl">@Model.OpenJobs cơ hội thực tập</span> từ @Model.ApprovedCompanies doanh nghiệp đối tác</h1>
+                    <p class="lead mb-0">Tìm vị trí phù hợp, nộp CV một chạm và theo dõi cả kỳ thực tập đến điểm cuối kỳ.</p>
+                </div>
             </div>
-            <div class="col-lg-5 d-none d-lg-block text-center">
-                <partial name="_HeroArt" />
+            <div class="carousel-item hero-slide" style="--bg:url('/img/photos/team-laptop.jpg')">
+                <div class="container">
+                    <div class="eyebrow hero-eyebrow mb-2"><i class="bi bi-briefcase me-1"></i>Làm việc thật, dự án thật</div>
+                    <h2 class="hero-title mb-3">Thực tập tại doanh nghiệp, <span class="hero-hl">có mentor kèm cặp</span> từng tuần</h2>
+                    <p class="lead mb-0">Báo cáo tuần được mentor và doanh nghiệp nhận xét trực tiếp trên hệ thống.</p>
+                </div>
+            </div>
+            <div class="carousel-item hero-slide" style="--bg:url('/img/photos/graduation.jpg')">
+                <div class="container">
+                    <div class="eyebrow hero-eyebrow mb-2"><i class="bi bi-award me-1"></i>Kết quả minh bạch</div>
+                    <h2 class="hero-title mb-3">Điểm thực tập <span class="hero-hl">40% doanh nghiệp + 60% Khoa</span>, công bố công khai</h2>
+                    <p class="lead mb-0">Sinh viên xem điểm và nhận xét ngay khi Khoa công bố.</p>
+                </div>
             </div>
         </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Trước</span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Sau</span></button>
     </div>
 </section>
 
@@ -175,6 +189,28 @@
     </div>
 </section>
 
+<!-- ========== Banner quảng bá ========== -->
+<section class="mb-5">
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="promo-banner" style="--bg:url('/img/photos/interview.jpg')">
+                <span class="badge-soft badge-hot mb-2">Mùa thực tập</span>
+                <h2 class="h4 fw-bold mb-2">Đăng ký thực tập học kỳ này</h2>
+                <p class="mb-3">Chọn vị trí, nộp CV và nhận lời mời phỏng vấn ngay trên cổng.</p>
+                <a asp-controller="Job" asp-action="Index" class="btn btn-light fw-semibold">Xem vị trí đang tuyển <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="promo-banner" style="--bg:url('/img/photos/office-meeting.jpg')">
+                <span class="badge-soft mb-2">Dành cho doanh nghiệp</span>
+                <h2 class="h4 fw-bold mb-2">Tìm thực tập sinh phù hợp</h2>
+                <p class="mb-3">Đăng tin, xem nhanh CV và theo dõi thực tập sinh trong một nơi.</p>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="hoi-dap" class="btn btn-light fw-semibold">Cách tham gia <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- ========== Ngành nghề ========== -->
 @if (Model.Majors.Any())
 {
@@ -221,7 +257,14 @@
 <section class="mb-5" id="gioi-thieu">
     <div class="row align-items-center g-4">
         <div class="col-lg-5 order-lg-2">
-            <partial name="_AboutArt" />
+            <div class="photo-collage">
+                <img src="~/img/photos/team-discussion.jpg" alt="Sinh viên thảo luận cùng mentor tại doanh nghiệp" class="pc-main" loading="lazy" />
+                <img src="~/img/photos/student-laptop.jpg" alt="Sinh viên làm báo cáo thực tập trên laptop" class="pc-small" loading="lazy" />
+                <div class="pc-badge">
+                    <i class="bi bi-patch-check-fill"></i>
+                    <div><strong>@Model.AcceptedStudents</strong><span>sinh viên đã có nơi thực tập</span></div>
+                </div>
+            </div>
         </div>
         <div class="col-lg-7">
             <div class="eyebrow mb-2">Giới thiệu</div>
@@ -248,10 +291,14 @@
 
 <!-- ========== Dành cho ai ========== -->
 <section class="mb-5">
-    <div class="text-center mb-4">
+    <div class="row g-4 align-items-center">
+    <div class="col-lg-4">
         <div class="eyebrow mb-2">Dành cho ai</div>
         <h2 class="section-title">Mỗi vai trò một công cụ riêng</h2>
+        <p class="text-secondary">Khoa, sinh viên và doanh nghiệp cùng làm việc trên một hệ thống, mỗi bên thấy đúng phần việc của mình.</p>
+        <partial name="_AboutArt" />
     </div>
+    <div class="col-lg-8">
     <div class="row g-3">
         @foreach (var r in roles)
         {
@@ -268,6 +315,8 @@
                 </div>
             </div>
         }
+    </div>
+    </div>
     </div>
 </section>
 
@@ -296,31 +345,70 @@
 <section class="mb-5" id="danh-gia">
     <div class="text-center mb-4">
         <div class="eyebrow mb-2">Đánh giá</div>
-        <h2 class="section-title">Sinh viên nói gì về cổng thực tập</h2>
+        <h2 class="section-title">Sinh viên nói gì về kỳ thực tập</h2>
     </div>
-    <div class="row g-3">
-        @foreach (var r in reviews)
-        {
-            <div class="col-md-4">
-                <figure class="card review-card h-100 mb-0">
-                    <div class="review-stars mb-2" aria-label="@r.Stars trên 5 sao">
-                        @for (var s = 1; s <= 5; s++)
-                        {
-                            <i class="bi @(s <= r.Stars ? "bi-star-fill" : "bi-star")"></i>
-                        }
-                    </div>
-                    <blockquote class="mb-3"><p class="mb-0">“@r.Text”</p></blockquote>
-                    <figcaption class="d-flex align-items-center gap-2 mt-auto">
-                        <span class="review-avatar">@Initials(r.Name)</span>
-                        <span>
-                            <span class="d-block fw-semibold">@r.Name</span>
-                            <span class="d-block small text-secondary">@r.Info</span>
-                        </span>
-                    </figcaption>
-                </figure>
+    @if (Model.ReviewCount > 0)
+    {
+        var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+        <div class="rating-summary card mb-4">
+            <div class="rating-score">
+                <div class="rating-big">@Model.AverageRating.ToString("0.0", vi)</div>
+                <div class="review-stars" aria-label="@Model.AverageRating.ToString("0.0", vi) trên 5 sao">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        // sao đầy khi điểm ≥ s, nửa sao khi điểm ≥ s - 0,5
+                        <i class="bi @(Model.AverageRating >= s ? "bi-star-fill" : Model.AverageRating >= s - 0.5 ? "bi-star-half" : "bi-star")"></i>
+                    }
+                </div>
+                <div class="small text-secondary">@Model.ReviewCount đánh giá</div>
             </div>
-        }
-    </div>
+            <div class="rating-bars">
+                @for (var s = 5; s >= 1; s--)
+                {
+                    <div class="rating-bar-row">
+                        <span class="small text-nowrap">@s <i class="bi bi-star-fill review-stars"></i></span>
+                        <div class="rating-bar" role="progressbar" aria-label="@s sao" aria-valuenow="@Model.PercentOf(s)" aria-valuemin="0" aria-valuemax="100"><span style="width:@Model.PercentOf(s)%"></span></div>
+                        <span class="small text-secondary text-end rating-count">@Model.RatingCounts[s - 1]</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    @if (!Model.Reviews.Any())
+    {
+        <div class="card p-4 text-center text-secondary">
+            <i class="bi bi-chat-heart fs-2 text-primary mb-2"></i>
+            <p class="mb-0">Chưa có đánh giá nào. Sinh viên đánh giá được trong Cổng sinh viên sau khi hoàn thành kỳ thực tập và có điểm tổng kết.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var r in Model.Reviews)
+            {
+                var sv = r.Application.StudentProfile;
+                var job = r.Application.JobPost;
+                <div class="col-md-6 col-lg-4">
+                    <figure class="card review-card h-100 mb-0">
+                        <div class="review-stars mb-2" aria-label="@r.Rating trên 5 sao">
+                            @for (var s = 1; s <= 5; s++)
+                            {
+                                <i class="bi @(s <= r.Rating ? "bi-star-fill" : "bi-star")"></i>
+                            }
+                        </div>
+                        <blockquote class="mb-3"><p class="mb-0" style="white-space: pre-line">“@r.Content”</p></blockquote>
+                        <figcaption class="d-flex align-items-center gap-2 mt-auto">
+                            <span class="review-avatar">@Initials(sv.FullName)</span>
+                            <span class="min-w-0">
+                                <span class="d-block fw-semibold">@sv.FullName</span>
+                                <span class="d-block small text-secondary text-truncate">@(string.IsNullOrWhiteSpace(sv.Major) ? "" : sv.Major + " · ")@job.Title – @job.Company.CompanyName</span>
+                            </span>
+                        </figcaption>
+                    </figure>
+                </div>
+            }
+        </div>
+    }
 </section>
 
 <!-- ========== Câu hỏi thường gặp ========== -->
@@ -334,9 +422,9 @@
         {
             <div class="accordion-item">
                 <h3 class="accordion-header">
-                    <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#faq-@i" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="faq-@i">@faqs[i].Q</button>
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-@i" aria-expanded="false" aria-controls="faq-@i">@faqs[i].Q</button>
                 </h3>
-                <div id="faq-@i" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#faq">
+                <div id="faq-@i" class="accordion-collapse collapse" data-bs-parent="#faq">
                     <div class="accordion-body text-secondary">@faqs[i].A</div>
                 </div>
             </div>
@@ -345,16 +433,22 @@
 </section>
 
 <!-- ========== Kêu gọi ========== -->
-@if (!signedIn)
-{
-    <section class="home-cta mb-2">
-        <div>
-            <h2 class="h4 fw-bold mb-1">Sẵn sàng cho kỳ thực tập?</h2>
-            <p class="mb-0">Tạo tài khoản sinh viên để nộp hồ sơ và theo dõi kết quả.</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            @if (SiteStore.Current.AllowStudentRegistration) { <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-4">Đăng ký</a> }
-            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">Đăng nhập</a>
-        </div>
-    </section>
-}
+<section class="home-cta mb-2">
+    <div class="cta-text">
+        <h2 class="h3 fw-bold mb-2">Sẵn sàng cho kỳ thực tập?</h2>
+        @if (!signedIn)
+        {
+            <p class="mb-3">Tạo tài khoản sinh viên để nộp hồ sơ và theo dõi kết quả.</p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (SiteStore.Current.AllowStudentRegistration) { <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-4">Đăng ký</a> }
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">Đăng nhập</a>
+            </div>
+        }
+        else
+        {
+            <p class="mb-3">Xem các vị trí đang mở và nộp hồ sơ trước khi hết hạn.</p>
+            <a asp-controller="Job" asp-action="Index" class="btn btn-light btn-lg px-4">Xem tin tuyển dụng</a>
+        }
+    </div>
+    <div class="cta-art d-none d-md-block"><partial name="_HeroArt" /></div>
+</section>

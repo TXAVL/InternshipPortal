@@ -27,5 +27,7 @@ public class Application
     public List<WeeklyReport> WeeklyReports { get; set; } = new();
 
     public Evaluation? Evaluation { get; set; }
+
+    public StudentReview? Review { get; set; }
 }
 

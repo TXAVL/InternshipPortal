@@ -26,6 +26,7 @@ public static class DbInitializer
         SeedDemoSoftwareCompany(context);
         SeedAccounts(context);
         SeedEvaluation(context);
+        SeedCompletedStudents(context);
     }
 
     private static void SeedCompaniesAndJobs(ApplicationDbContext context)
@@ -165,7 +166,116 @@ END
 IF COL_LENGTH(N'dbo.Companies', N'LogoPath') IS NULL
 BEGIN
     ALTER TABLE [dbo].[Companies] ADD [LogoPath] NVARCHAR(300) NULL;
+END
+
+IF OBJECT_ID(N'[dbo].[StudentReviews]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[StudentReviews] (
+        [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_StudentReviews] PRIMARY KEY,
+        [ApplicationId] INT NOT NULL,
+        [Rating] INT NOT NULL,
+        [Content] NVARCHAR(600) NOT NULL,
+        [CreatedAt] DATETIME2 NOT NULL,
+        [IsVisible] BIT NOT NULL CONSTRAINT [DF_StudentReviews_IsVisible] DEFAULT 1,
+        CONSTRAINT [FK_StudentReviews_Applications_ApplicationId] FOREIGN KEY ([ApplicationId])
+            REFERENCES [dbo].[Applications] ([Id]) ON DELETE CASCADE
+    );
+    CREATE UNIQUE INDEX [IX_StudentReviews_ApplicationId] ON [dbo].[StudentReviews] ([ApplicationId]);
 END");
+    }
+
+    /// <summary>
+    /// 8 sinh viên mẫu đã HOÀN THÀNH kỳ thực tập (trúng tuyển, 4 báo cáo tuần, điểm đã công bố) kèm đánh giá
+    /// về kỳ thực tập, để trang chủ có đánh giá thật từ CSDL. Tài khoản đăng nhập = mã SV, mật khẩu 123456.
+    /// Chạy lại không tạo trùng (bỏ qua mã SV đã có).
+    /// </summary>
+    private static void SeedCompletedStudents(ApplicationDbContext context)
+    {
+        var jobs = context.JobPosts.OrderBy(j => j.Id).ToList();
+        if (jobs.Count == 0)
+        {
+            return;
+        }
+
+        var hasher = new PasswordHasher<UserAccount>();
+        var samples = new (string Code, string Name, string Major, int Job, double CompanyScore, double SchoolScore, int Rating, string Review, int DaysAgo)[]
+        {
+            ("sv2201", "Nguyễn Minh Anh", "Công nghệ thông tin", 0, 9.0, 8.5, 5,
+                "Mình nộp CV, được mời phỏng vấn và nhận kết quả ngay trên cổng, không phải hỏi qua lại bằng email. Báo cáo tuần có nhận xét của mentor nên biết mình cần sửa gì.", 3),
+            ("sv2202", "Trần Quốc Bảo", "Hệ thống thông tin", 2, 8.0, 7.5, 4,
+                "Danh sách tin rõ ràng, lọc theo ngành nhanh. Phần nhật ký tuần giúp mình ghi lại công việc để cuối kỳ viết báo cáo dễ hơn nhiều.", 6),
+            ("sv2203", "Lê Thu Hà", "Kỹ thuật phần mềm", 1, 9.5, 9.0, 5,
+                "Giao diện dễ dùng trên điện thoại. Điểm cuối kỳ công bố minh bạch, có cả nhận xét của doanh nghiệp và Khoa.", 9),
+            ("sv2204", "Phạm Đức Huy", "Công nghệ thông tin", 3, 7.5, 8.0, 4,
+                "Doanh nghiệp phản hồi hồ sơ nhanh. Mong có thêm nhiều vị trí ngoài Hà Nội cho các bạn ở xa.", 12),
+            ("sv2205", "Vũ Ngọc Lan", "Khoa học máy tính", 0, 8.5, 9.0, 5,
+                "Được làm dự án thật cùng team, mentor nhận xét từng tuần ngay trên báo cáo. Kỳ thực tập rất đáng giá.", 15),
+            ("sv2206", "Đỗ Hoàng Nam", "Hệ thống thông tin", 2, 6.5, 7.0, 3,
+                "Hệ thống dùng ổn, nhưng mình mong có thông báo qua email khi trạng thái hồ sơ thay đổi để không phải vào kiểm tra thường xuyên.", 18),
+            ("sv2207", "Hoàng Mai Linh", "Kỹ thuật phần mềm", 1, 9.0, 8.5, 5,
+                "Từ lúc ứng tuyển đến khi có điểm đều theo dõi được trên một trang. Rất tiện cho cả sinh viên và thầy cô.", 21),
+            ("sv2208", "Bùi Thanh Tùng", "Công nghệ thông tin", 3, 8.0, 8.0, 4,
+                "Trình soạn báo cáo tuần có Markdown, chèn bảng và code dễ dàng. Phần tìm việc theo ngành rất hữu ích.", 25)
+        };
+
+        foreach (var s in samples)
+        {
+            if (context.StudentProfiles.Any(p => p.StudentCode == s.Code))
+            {
+                continue;
+            }
+
+            var job = jobs[s.Job % jobs.Count];
+            var student = new StudentProfile
+            {
+                StudentCode = s.Code, FullName = s.Name, Major = s.Major,
+                Email = s.Code + "@student.example", PhoneNumber = "0900000" + s.Code[^3..]
+            };
+            context.StudentProfiles.Add(student);
+            context.SaveChanges();
+
+            var account = new UserAccount { Username = s.Code, FullName = s.Name, Role = Roles.Student, RelatedId = student.Id };
+            account.PasswordHash = hasher.HashPassword(account, DefaultPassword);
+            context.UserAccounts.Add(account);
+
+            var finishedAt = DateTime.Now.AddDays(-s.DaysAgo);
+            var application = new Application
+            {
+                JobPostId = job.Id, StudentProfileId = student.Id,
+                Status = ApplicationStatus.Accepted, AppliedAt = finishedAt.AddDays(-75)
+            };
+            context.Applications.Add(application);
+            context.SaveChanges();
+
+            for (var week = 1; week <= 4; week++)
+            {
+                context.WeeklyReports.Add(new WeeklyReport
+                {
+                    ApplicationId = application.Id, WeekNumber = week,
+                    TasksDone = $"Tuần {week}: tham gia công việc của nhóm theo kế hoạch thực tập.",
+                    NextWeekPlan = week < 4 ? "Tiếp tục nhiệm vụ được giao." : "Hoàn thiện báo cáo cuối kỳ.",
+                    MentorFeedback = "Hoàn thành tốt nhiệm vụ tuần.",
+                    SubmittedAt = finishedAt.AddDays(-7 * (5 - week))
+                });
+            }
+
+            var evaluation = new Evaluation
+            {
+                ApplicationId = application.Id,
+                CompanyScore = s.CompanyScore, CompanyComment = "Chủ động, hoàn thành đúng hạn các nhiệm vụ.",
+                SchoolScore = s.SchoolScore, SchoolComment = "Báo cáo đầy đủ, trình bày rõ ràng.",
+                EvaluatedAt = finishedAt, IsPublished = true, PublishedAt = finishedAt
+            };
+            evaluation.Recalculate();
+            context.Evaluations.Add(evaluation);
+
+            context.StudentReviews.Add(new StudentReview
+            {
+                ApplicationId = application.Id, Rating = s.Rating, Content = s.Review,
+                CreatedAt = finishedAt.AddHours(3), IsVisible = true
+            });
+            context.SaveChanges();
+        }
     }
 
     /// <summary>Đánh giá mẫu cho sinh viên "test": Doanh nghiệp đã chấm, để trống điểm Khoa để demo chấm điểm.</summary>

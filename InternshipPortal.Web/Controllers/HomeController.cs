@@ -45,6 +45,23 @@ public class HomeController : Controller
                 .ToListAsync()
         };
 
+        var visibleReviews = _context.StudentReviews.Where(r => r.IsVisible);
+        var counts = await visibleReviews.GroupBy(r => r.Rating)
+            .Select(g => new { Rating = g.Key, Count = g.Count() })
+            .ToListAsync();
+        foreach (var c in counts.Where(c => c.Rating is >= 1 and <= 5))
+        {
+            model.RatingCounts[c.Rating - 1] = c.Count;
+        }
+        model.ReviewCount = model.RatingCounts.Sum();
+        model.AverageRating = StudentReview.Average(model.RatingCounts);
+        model.Reviews = await visibleReviews
+            .Include(r => r.Application).ThenInclude(a => a.StudentProfile)
+            .Include(r => r.Application).ThenInclude(a => a.JobPost).ThenInclude(j => j.Company)
+            .OrderByDescending(r => r.CreatedAt)
+            .Take(6)
+            .ToListAsync();
+
         var open = _context.JobPosts.Where(j => j.IsActive && j.ExpireDate >= today && j.Company.IsApproved);
         model.ExpiringJobs = await open.Include(j => j.Company)
             .OrderBy(j => j.ExpireDate).Take(6).ToListAsync();

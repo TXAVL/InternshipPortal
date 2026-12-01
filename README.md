@@ -34,6 +34,7 @@ Lần chạy đầu, ứng dụng tự tạo database `InternshipDb` cùng toàn
 | Admin (Khoa) | `admin@tdu.vn` | Tổng quan, duyệt doanh nghiệp, công bố điểm, cài đặt hệ thống |
 | Doanh nghiệp | `hr@abcsoft.example` | HR của "Công ty TNHH Phần mềm ABC" (tài khoản cũ `hr@txastudio.click` được tự đổi tên) |
 | Sinh viên | `test` | Đã trúng tuyển, có 4 báo cáo tuần, điểm doanh nghiệp 8,5 chưa công bố |
+| Sinh viên | `sv2201` … `sv2208` | 8 sinh viên đã hoàn thành kỳ thực tập: điểm đã công bố, mỗi người 1 đánh giá hiện trên trang chủ |
 
 Dữ liệu mẫu gồm 3 công ty (FPT Software, Viettel Solutions, Công ty TNHH Phần mềm ABC) và 4 tin tuyển dụng. Admin có thể bấm **Khôi phục dữ liệu mẫu** trên trang Tổng quan để xóa hết và nạp lại (không hoàn tác được).
 
