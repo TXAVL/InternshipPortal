@@ -46,7 +46,7 @@ Unlike a generic job board, the portal carries the student from application thro
 
 ## Evidence on Hand
 
-- Seed data only: FPT Software, Viettel Solutions and TXA Studio with four internship openings, and three accounts (shared demo password `123456`): `admin@tdu.vn` (Admin), `hr@txastudio.click` (Company, TXA Studio), `test` (Student, accepted at TXA Studio with a week-1 report and mentor feedback). These are demo fixtures, not real partnerships; do not present them as endorsements, and do not fabricate testimonials, partner counts, or placement statistics beyond what the database returns.
+- Seed data only: FPT Software, Viettel Solutions and "Công ty TNHH Phần mềm ABC" (a fictional demo company) with four internship openings, and three accounts (shared demo password `123456`): `admin@tdu.vn` (Admin), `hr@abcsoft.example` (Company, Phần mềm ABC), `test` (Student, accepted at Phần mềm ABC with weekly reports and a company score of 8.5 not yet published). These are demo fixtures, not real partnerships; do not present them as endorsements, and do not fabricate testimonials, partner counts, or placement statistics beyond what the database returns.
 
 ## Product Principles
 

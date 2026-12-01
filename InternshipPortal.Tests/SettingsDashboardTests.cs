@@ -95,12 +95,37 @@ public class SettingsDashboardTests
         var r = await (await Client.As(_app, Accounts.Admin)).Http.GetAsync("/Dashboard");
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         var html = await r.Content.ReadAsStringAsync();
-        Assert.Contains("TXA Studio", html);
+        Assert.Contains("ABC", html);
         Assert.Contains("ResetDemoData", html);
         Assert.Contains("href=\"/Company\"", html);
-        Assert.Contains("href=\"/Job\"", html);
+        Assert.Contains("href=\"/\" class=\"stat-card\"", html); // Job là trang mặc định nên link rút gọn thành "/"
         Assert.Contains("href=\"/Application\"", html);
         Assert.Contains("href=\"/Application?status=Accepted\"", html);
+    }
+
+    [Fact]
+    public async Task Duyet_nhanh_ho_so_cho_tren_Tong_quan_va_quay_lai_dashboard()
+    {
+
+        var job = _app.NewJob(_app.FptCompanyId);
+        var (sid, sv) = _app.NewStudent();
+        var appId = _app.NewApplication(job, sid, ApplicationStatus.Pending);
+        var admin = await Client.As(_app, Accounts.Admin);
+
+        var html = await admin.HtmlAsync("/Dashboard");
+        Assert.Contains("duyet-nhanh", html);
+        Assert.Contains($"value=\"{appId}\"", html);
+
+        var r = await admin.PostAsync("/Application/UpdateStatus", new Dictionary<string, string>
+            { ["id"] = appId.ToString(), ["status"] = "Interview", ["returnUrl"] = "/Dashboard#duyet-nhanh" });
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        Assert.StartsWith("/Dashboard", Client.Location(r));
+        Assert.Equal(ApplicationStatus.Interview, _app.Query(db => db.Applications.Single(a => a.Id == appId).Status));
+
+        // returnUrl ra ngoài trang web bị bỏ qua (chống chuyển hướng mở)
+        var r2 = await admin.PostAsync("/Application/UpdateStatus", new Dictionary<string, string>
+            { ["id"] = appId.ToString(), ["status"] = "Accepted", ["returnUrl"] = "https://evil.example/" });
+        Assert.DoesNotContain("evil", Client.Location(r2));
     }
 
     [Fact]

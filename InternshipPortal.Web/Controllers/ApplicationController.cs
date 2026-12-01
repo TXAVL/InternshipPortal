@@ -74,13 +74,18 @@ public class ApplicationController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin,Company")]
-    public async Task<IActionResult> UpdateStatus(int id, ApplicationStatus status)
+    public async Task<IActionResult> UpdateStatus(int id, ApplicationStatus status, string? returnUrl = null)
     {
+        // Duyệt nhanh từ trang khác (vd Tổng quan) thì quay lại đúng trang đó; chỉ nhận đường dẫn nội bộ
+        IActionResult Back() => !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction(nameof(Index));
+
         // Giá trị trạng thái lạ (vd 99, chữ bất kỳ) không được làm hỏng hoặc reset trạng thái đơn
         if (!ModelState.IsValid || !Enum.IsDefined(status))
         {
             TempData["ErrorMessage"] = "Trạng thái không hợp lệ.";
-            return RedirectToAction(nameof(Index));
+            return Back();
         }
 
         var app = await _context.Applications
@@ -95,14 +100,14 @@ public class ApplicationController : Controller
         if (companyId.HasValue && app.JobPost.CompanyId != companyId.Value)
         {
             TempData["ErrorMessage"] = "Doanh nghiệp chỉ được duyệt hồ sơ ứng tuyển vào tin của công ty mình.";
-            return RedirectToAction(nameof(Index));
+            return Back();
         }
 
         app.Status = status;
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = $"Đã cập nhật trạng thái đơn ứng tuyển thành: {GetStatusDisplayName(status)}";
-        return RedirectToAction(nameof(Index));
+        return Back();
     }
 
     // GET: /Application/ExportExcel

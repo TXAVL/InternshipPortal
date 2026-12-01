@@ -103,7 +103,7 @@ public class TestApp : WebApplicationFactory<Program>
     public static string Uniq(string prefix) => $"{prefix}{Interlocked.Increment(ref _seq)}{Guid.NewGuid().ToString("N")[..4]}";
 
     public int CompanyIdByName(string name) => Query(c => c.Companies.Single(x => x.CompanyName == name).Id);
-    public int TxaCompanyId => CompanyIdByName("TXA Studio");
+    public int TxaCompanyId => CompanyIdByName("Công ty TNHH Phần mềm ABC");   // công ty của tài khoản HR mẫu
     public int FptCompanyId => CompanyIdByName("FPT Software");
 
     public int NewJob(int companyId, bool active = true, DateTime? expire = null, string? title = null)
@@ -230,7 +230,7 @@ public sealed class Client
 public static class Accounts
 {
     public const string Admin = "admin@tdu.vn";
-    public const string Hr = "hr@txastudio.click";
+    public const string Hr = "hr@abcsoft.example";
     public const string Student = "test";
 }
 

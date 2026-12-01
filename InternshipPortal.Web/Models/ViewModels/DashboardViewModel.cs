@@ -27,6 +27,9 @@ public class DashboardViewModel
 
     public List<WeeklyReport> RecentReports { get; set; } = new();
 
+    /// <summary>Hồ sơ đang chờ duyệt (cũ nhất trước) để Admin duyệt nhanh ngay trên Tổng quan.</summary>
+    public List<Application> PendingApplications { get; set; } = new();
+
     public int CountOf(ApplicationStatus status) => StatusCounts.TryGetValue(status, out var n) ? n : 0;
 
     public double PercentOf(ApplicationStatus status) => TotalApplications == 0

@@ -82,6 +82,56 @@
     </div>
 </div>
 
+<h2 class="h5 fw-bold" id="duyet-nhanh">Duyệt nhanh hồ sơ chờ (@Model.CountOf(ApplicationStatus.Pending))</h2>
+@if (!Model.PendingApplications.Any())
+{
+    <p class="text-secondary">Không có hồ sơ nào đang chờ duyệt.</p>
+}
+else
+{
+    var quick = new (ApplicationStatus Status, string Text, string Css, string Icon)[]
+    {
+        (ApplicationStatus.Interview, "Mời PV", "btn-outline-primary", "bi-chat-dots"),
+        (ApplicationStatus.Accepted, "Trúng tuyển", "btn-outline-success", "bi-check-lg"),
+        (ApplicationStatus.Rejected, "Từ chối", "btn-outline-danger", "bi-x-lg")
+    };
+    <div class="table-responsive card border-0 mb-2">
+    <table class="table table-hover bg-white align-middle mb-0">
+        <thead><tr><th>Sinh viên</th><th>Vị trí</th><th>Ngày nộp</th><th class="text-end">Duyệt</th></tr></thead>
+        <tbody>
+            @foreach (var a in Model.PendingApplications)
+            {
+                <tr>
+                    <td>@a.StudentProfile.FullName <span class="text-secondary small">(@a.StudentProfile.StudentCode)</span></td>
+                    <td>@a.JobPost.Title <span class="text-secondary small">– @a.JobPost.Company?.CompanyName</span></td>
+                    <td>@a.AppliedAt.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end text-nowrap">
+                        @foreach (var q in quick)
+                        {
+                            @* form thường (không dùng tag helper) để thuộc tính xác nhận chỉ xuất hiện khi Từ chối *@
+                            <form action="@Url.Action("UpdateStatus", "Application")" method="post" class="d-inline"
+                                  data-txa-confirm="@(q.Status == ApplicationStatus.Rejected ? $"Từ chối hồ sơ của {a.StudentProfile.FullName}?" : null)"
+                                  data-txa-variant="@(q.Status == ApplicationStatus.Rejected ? "danger" : null)">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <input type="hidden" name="status" value="@q.Status" />
+                                <input type="hidden" name="returnUrl" value="/Dashboard#duyet-nhanh" />
+                                <button type="submit" class="btn btn-sm @q.Css" data-quick-status="@q.Status"><i class="bi @q.Icon me-1"></i>@q.Text</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+    @if (Model.CountOf(ApplicationStatus.Pending) > Model.PendingApplications.Count)
+    {
+        <p class="small mb-4"><a asp-controller="Application" asp-action="Index" asp-route-status="@ApplicationStatus.Pending">Xem tất cả hồ sơ chờ duyệt</a></p>
+    }
+    else { <div class="mb-4"></div> }
+}
+
 <h2 class="h5 fw-bold">Hồ sơ theo doanh nghiệp</h2>
 <div class="table-responsive card border-0 mb-4">
 <table class="table table-hover bg-white">

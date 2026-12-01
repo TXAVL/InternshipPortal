@@ -64,6 +64,14 @@ public class DashboardController : Controller
                         .ThenInclude(j => j.Company)
                 .OrderByDescending(r => r.SubmittedAt)
                 .Take(5)
+                .ToListAsync(),
+            PendingApplications = await _context.Applications
+                .Where(a => a.Status == ApplicationStatus.Pending)
+                .Include(a => a.StudentProfile)
+                .Include(a => a.JobPost)
+                    .ThenInclude(j => j.Company)
+                .OrderBy(a => a.AppliedAt)
+                .Take(8)
                 .ToListAsync()
         };
 

@@ -6,7 +6,12 @@ namespace InternshipPortal.Web.Data;
 
 public static class DbInitializer
 {
-    private const string TxaCompanyName = "TXA Studio";
+    private const string DemoCompanyName = "Công ty TNHH Phần mềm ABC";
+    private const string DemoHrUsername = "hr@abcsoft.example";
+
+    // Tên cũ của công ty mẫu: DB tạo trước khi đổi tên sẽ được đổi sang tên mới (không tạo thêm công ty thứ hai)
+    private const string LegacyCompanyName = "TXA Studio";
+    private const string LegacyHrUsername = "hr@txastudio.click";
     private const string DefaultPassword = "123456";
 
     public static void Initialize(ApplicationDbContext context)
@@ -17,7 +22,8 @@ public static class DbInitializer
         EnsureNewTables(context);
 
         SeedCompaniesAndJobs(context);
-        SeedTxaStudio(context);
+        RenameLegacyDemoCompany(context);
+        SeedDemoSoftwareCompany(context);
         SeedAccounts(context);
         SeedEvaluation(context);
     }
@@ -179,18 +185,50 @@ END");
         context.SaveChanges();
     }
 
-    /// <summary>Công ty TXA Studio + tin tuyển dụng thực tập (idempotent, chạy được trên DB cũ).</summary>
-    private static void SeedTxaStudio(ApplicationDbContext context)
+    /// <summary>DB cũ còn công ty mẫu "TXA Studio": đổi tên, website, email, tài khoản HR và các câu chữ mẫu sang tên mới.</summary>
+    private static void RenameLegacyDemoCompany(ApplicationDbContext context)
     {
-        var txa = context.Companies.FirstOrDefault(c => c.CompanyName == TxaCompanyName);
+        var legacy = context.Companies.FirstOrDefault(c => c.CompanyName == LegacyCompanyName);
+        if (legacy == null || context.Companies.Any(c => c.CompanyName == DemoCompanyName))
+        {
+            return;
+        }
+
+        legacy.CompanyName = DemoCompanyName;
+        if (legacy.Website == "txastudio.click") legacy.Website = "abcsoft.example";
+        if (legacy.ContactEmail == LegacyHrUsername) legacy.ContactEmail = DemoHrUsername;
+
+        var hr = context.UserAccounts.FirstOrDefault(u => u.Username == LegacyHrUsername);
+        if (hr != null && !context.UserAccounts.Any(u => u.Username == DemoHrUsername))
+        {
+            hr.Username = DemoHrUsername;
+            hr.FullName = "HR Phần mềm ABC";
+        }
+
+        foreach (var job in context.JobPosts.Where(j => j.CompanyId == legacy.Id && j.Description != null && j.Description.Contains(LegacyCompanyName)))
+        {
+            job.Description = job.Description!.Replace(LegacyCompanyName, "Phần mềm ABC");
+        }
+        foreach (var r in context.WeeklyReports.Where(w => w.CompanyFeedback != null && w.CompanyFeedback.Contains(LegacyCompanyName)))
+        {
+            r.CompanyFeedback = r.CompanyFeedback!.Replace(LegacyCompanyName, "Phần mềm ABC");
+        }
+
+        context.SaveChanges();
+    }
+
+    /// <summary>Công ty mẫu "Công ty TNHH Phần mềm ABC" + tin tuyển dụng thực tập (idempotent, chạy được trên DB cũ).</summary>
+    private static void SeedDemoSoftwareCompany(ApplicationDbContext context)
+    {
+        var txa = context.Companies.FirstOrDefault(c => c.CompanyName == DemoCompanyName);
         if (txa == null)
         {
             txa = new Company
             {
-                CompanyName = TxaCompanyName,
+                CompanyName = DemoCompanyName,
                 Address = "Hà Nội",
-                Website = "txastudio.click",
-                ContactEmail = "hr@txastudio.click",
+                Website = "abcsoft.example",
+                ContactEmail = DemoHrUsername,
                 IsApproved = true
             };
             context.Companies.Add(txa);
@@ -205,7 +243,7 @@ END");
                 Title = "Thực tập sinh Lập trình Web ASP.NET Core",
                 Major = "CNTT",
                 Location = "Hà Nội",
-                Description = "Tham gia phát triển các dự án web nội bộ của TXA Studio bằng ASP.NET Core MVC, EF Core và SQL Server dưới sự hướng dẫn của mentor.",
+                Description = "Tham gia phát triển các dự án web nội bộ của Phần mềm ABC bằng ASP.NET Core MVC, EF Core và SQL Server dưới sự hướng dẫn của mentor.",
                 Requirements = "Sinh viên năm 3, 4 chuyên ngành CNTT. Nắm C#, OOP, SQL cơ bản. Chủ động, biết làm việc nhóm với Git.",
                 SalaryRange = "3 - 5 triệu",
                 Quantity = 3,
@@ -218,7 +256,7 @@ END");
 
     /// <summary>
     /// 3 tài khoản thật (mật khẩu chung "123456", đã băm bằng PasswordHasher):
-    /// admin@tdu.vn (Admin), hr@txastudio.click (Company), test (Student - đã Accepted + báo cáo Tuần 1).
+    /// admin@tdu.vn (Admin), hr@abcsoft.example (Company), test (Student - đã Accepted + báo cáo Tuần 1).
     /// </summary>
     private static void SeedAccounts(ApplicationDbContext context)
     {
@@ -236,10 +274,10 @@ END");
             context.UserAccounts.Add(NewAccount("admin@tdu.vn", "Ban Chủ Nhiệm Khoa", Roles.Admin, null));
         }
 
-        var txa = context.Companies.FirstOrDefault(c => c.CompanyName == TxaCompanyName);
-        if (txa != null && !context.UserAccounts.Any(u => u.Username == "hr@txastudio.click"))
+        var txa = context.Companies.FirstOrDefault(c => c.CompanyName == DemoCompanyName);
+        if (txa != null && !context.UserAccounts.Any(u => u.Username == DemoHrUsername))
         {
-            context.UserAccounts.Add(NewAccount("hr@txastudio.click", "HR TXA Studio", Roles.Company, txa.Id));
+            context.UserAccounts.Add(NewAccount(DemoHrUsername, "HR Phần mềm ABC", Roles.Company, txa.Id));
         }
 
         context.SaveChanges();
@@ -291,7 +329,7 @@ END");
                 NextWeekPlan = "Nhận task đầu tiên trong sprint, tìm hiểu Dependency Injection và viết unit test.",
                 MentorFeedback = "Em hoàn thành bài onboarding đúng hạn, chủ động hỏi khi vướng. "
                                + "Tuần tới chú ý đặt tên biến rõ ràng và viết commit message theo quy ước của nhóm.",
-                CompanyFeedback = "Mentor tại TXA Studio: em làm quen quy trình nhanh, tuần sau bắt đầu nhận task thật trong sprint.",
+                CompanyFeedback = "Mentor tại Phần mềm ABC: em làm quen quy trình nhanh, tuần sau bắt đầu nhận task thật trong sprint.",
                 SubmittedAt = DateTime.Now.AddDays(-3)
             });
         }
