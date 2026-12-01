@@ -258,7 +258,9 @@ def main():
         print(f"\n[OK] Pull Request da co san tren GitHub:")
         print(f"     => {pulls[0]['html_url']}")
     else:
-        pr_body = (
+        pr_title = os.environ.get("PR_TITLE") or "feat(auth-ui): Trau chuốt giao diện Auth, Cổng Sinh viên & Dashboard (Ngày 2)"
+        raw_body = os.environ.get("PR_BODY")
+        pr_body = raw_body.replace("\\n", "\n") if raw_body else (
             "## 📌 Trau chuốt giao diện Ngày 2\n\n"
             "- Giao diện Đăng nhập, Đăng ký sinh viên, Từ chối truy cập\n"
             "- Giao diện Cổng sinh viên, Nhật ký thực tập và Dashboard thống kê\n"
@@ -269,7 +271,7 @@ def main():
             f"https://api.github.com/repos/{owner}/{repo}/pulls",
             method="POST",
             data={
-                "title": "feat(auth-ui): Trau chuốt giao diện Auth, Cổng Sinh viên & Dashboard (Ngày 2)",
+                "title": pr_title,
                 "head": branch,
                 "base": base_branch,
                 "body": pr_body
