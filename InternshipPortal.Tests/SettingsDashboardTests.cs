@@ -97,6 +97,10 @@ public class SettingsDashboardTests
         var html = await r.Content.ReadAsStringAsync();
         Assert.Contains("TXA Studio", html);
         Assert.Contains("ResetDemoData", html);
+        Assert.Contains("href=\"/Company\"", html);
+        Assert.Contains("href=\"/Job\"", html);
+        Assert.Contains("href=\"/Application\"", html);
+        Assert.Contains("href=\"/Application?status=Accepted\"", html);
     }
 
     [Fact]
