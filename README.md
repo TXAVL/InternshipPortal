@@ -36,7 +36,7 @@ Lần chạy đầu, ứng dụng tự tạo database `InternshipDb` cùng toàn
 | Sinh viên | `test` | Đã trúng tuyển, có 4 báo cáo tuần, điểm doanh nghiệp 8,5 chưa công bố |
 | Sinh viên | `sv2201` … `sv2208` | 8 sinh viên đã hoàn thành kỳ thực tập: điểm đã công bố, mỗi người 1 đánh giá hiện trên trang chủ |
 
-Dữ liệu mẫu gồm 3 công ty (FPT Software, Viettel Solutions, Công ty TNHH Phần mềm ABC) và 4 tin tuyển dụng. Admin có thể bấm **Khôi phục dữ liệu mẫu** trên trang Tổng quan để xóa hết và nạp lại (không hoàn tác được).
+Dữ liệu mẫu gồm 12 doanh nghiệp (FPT Software, Viettel Solutions và 10 công ty hư cấu dùng domain `.example`, trong đó 1 công ty đang chờ Khoa duyệt) với 22 vị trí thực tập thuộc 9 ngành (CNTT, Marketing, Kế toán, Tài chính - Ngân hàng, Logistics, Thiết kế đồ họa, Điện - Điện tử, Ngôn ngữ Anh, Quản trị kinh doanh) ở Hà Nội, TP. Hồ Chí Minh, Đà Nẵng, Hải Phòng và Bắc Ninh. Admin có thể bấm **Khôi phục dữ liệu mẫu** trên trang Tổng quan để xóa hết và nạp lại (không hoàn tác được).
 
 ---
 

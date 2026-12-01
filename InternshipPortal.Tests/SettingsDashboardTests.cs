@@ -142,7 +142,11 @@ public class SettingsDashboardTests
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
 
         Assert.Equal(0, _app.Query(db => db.Companies.Count(c => c.CompanyName == extra)));
-        Assert.Equal(3, _app.Query(db => db.Companies.Count()));
+        // 3 công ty gốc + 9 công ty thêm (1 công ty chờ duyệt), 4 + 18 vị trí, 9 ngành
+        Assert.Equal(12, _app.Query(db => db.Companies.Count()));
+        Assert.Equal(1, _app.Query(db => db.Companies.Count(c => !c.IsApproved)));
+        Assert.Equal(22, _app.Query(db => db.JobPosts.Count()));
+        Assert.Equal(9, _app.Query(db => db.JobPosts.Select(j => j.Major).Distinct().Count()));
         // seed được nạp lại: đăng nhập được 3 tài khoản mẫu, sinh viên test có 4 báo cáo và điểm DN 8,5 chưa công bố
         foreach (var user in new[] { Accounts.Admin, Accounts.Hr, Accounts.Student })
             await Client.As(_app, user);

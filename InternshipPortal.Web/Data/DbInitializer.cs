@@ -26,6 +26,7 @@ public static class DbInitializer
         SeedDemoSoftwareCompany(context);
         SeedAccounts(context);
         SeedEvaluation(context);
+        SeedMoreCompanies(context);
         SeedCompletedStudents(context);
     }
 
@@ -182,6 +183,124 @@ BEGIN
     );
     CREATE UNIQUE INDEX [IX_StudentReviews_ApplicationId] ON [dbo].[StudentReviews] ([ApplicationId]);
 END");
+    }
+
+    /// <summary>
+    /// Thêm doanh nghiệp (hư cấu, domain .example) thuộc nhiều ngành và tỉnh thành, kèm vị trí thực tập.
+    /// Chạy lại không tạo trùng: bỏ qua công ty đã có theo tên.
+    /// </summary>
+    private static void SeedMoreCompanies(ApplicationDbContext context)
+    {
+        var companies = new (string Name, string Address, string Domain, bool Approved, (string Title, string Major, string Location, string Salary, int Qty, int Days, string Desc, string Req)[] Jobs)[]
+        {
+            ("Công ty CP Thương mại điện tử Sao Việt", "Cầu Giấy, Hà Nội", "saoviet-shop.example", true, new[]
+            {
+                ("Thực tập sinh Digital Marketing", "Marketing", "Hà Nội", "4 - 6 triệu", 4, 25,
+                    "Lên kế hoạch và chạy chiến dịch quảng cáo trên mạng xã hội, theo dõi chỉ số chuyển đổi của sàn thương mại điện tử.",
+                    "Sinh viên năm 3, 4 ngành Marketing/QTKD. Biết dùng Canva, có tư duy số liệu, ưu tiên từng chạy quảng cáo."),
+                ("Thực tập sinh Lập trình Mobile (Flutter)", "CNTT", "Hà Nội", "5 - 7 triệu", 3, 20,
+                    "Phát triển ứng dụng mua sắm trên Android/iOS bằng Flutter, tích hợp API giỏ hàng và thanh toán.",
+                    "Nắm vững Dart hoặc một ngôn ngữ hướng đối tượng, biết Git, có sản phẩm cá nhân là lợi thế.")
+            }),
+            ("Ngân hàng TMCP Phương Nam Số", "Quận 1, TP. Hồ Chí Minh", "phuongnamso-bank.example", true, new[]
+            {
+                ("Thực tập sinh Phân tích tín dụng", "Tài chính - Ngân hàng", "TP. Hồ Chí Minh", "5 - 7 triệu", 5, 30,
+                    "Hỗ trợ thẩm định hồ sơ vay khách hàng cá nhân, tổng hợp báo cáo dư nợ và rủi ro tín dụng.",
+                    "Sinh viên Tài chính - Ngân hàng, điểm trung bình từ 7,0. Thành thạo Excel, cẩn thận, trung thực."),
+                ("Thực tập sinh Kế toán giao dịch", "Kế toán", "TP. Hồ Chí Minh", "4 - 6 triệu", 3, 6,
+                    "Đối chiếu chứng từ giao dịch hằng ngày, hỗ trợ lập báo cáo quỹ tại chi nhánh.",
+                    "Sinh viên Kế toán năm cuối, nắm chắc nguyên lý kế toán, biết dùng phần mềm kế toán.")
+            }),
+            ("Công ty TNHH Logistics Hải Âu", "Ngô Quyền, Hải Phòng", "haiau-logistics.example", true, new[]
+            {
+                ("Thực tập sinh Điều phối vận tải", "Logistics", "Hải Phòng", "4 - 5 triệu", 4, 28,
+                    "Theo dõi lịch tàu, điều phối xe container, cập nhật trạng thái lô hàng trên hệ thống quản lý vận tải.",
+                    "Sinh viên Logistics/Kinh tế vận tải, tiếng Anh đọc hiểu chứng từ, chịu được áp lực thời gian."),
+                ("Thực tập sinh Chứng từ xuất nhập khẩu", "Logistics", "Hải Phòng", "4 - 5 triệu", 2, 5,
+                    "Soạn và kiểm tra bộ chứng từ xuất nhập khẩu (B/L, Invoice, Packing List), làm việc với hải quan.",
+                    "Hiểu Incoterms, tiếng Anh thương mại cơ bản, cẩn thận với số liệu.")
+            }),
+            ("Công ty CP Truyền thông Sáng Tạo Xanh", "Quận 3, TP. Hồ Chí Minh", "sangtaoxanh-media.example", true, new[]
+            {
+                ("Thực tập sinh Thiết kế đồ họa", "Thiết kế đồ họa", "TP. Hồ Chí Minh", "3 - 5 triệu", 3, 22,
+                    "Thiết kế ấn phẩm truyền thông, banner mạng xã hội và bộ nhận diện cho khách hàng của agency.",
+                    "Thành thạo Photoshop, Illustrator hoặc Figma. Gửi kèm portfolio khi ứng tuyển."),
+                ("Thực tập sinh Content Marketing", "Marketing", "TP. Hồ Chí Minh", "3 - 5 triệu", 4, 18,
+                    "Viết nội dung cho fanpage, website và kịch bản video ngắn theo kế hoạch truyền thông.",
+                    "Viết tiếng Việt tốt, sáng tạo, nắm xu hướng mạng xã hội.")
+            }),
+            ("Công ty TNHH Điện tử Minh Quang", "KCN Quế Võ, Bắc Ninh", "minhquang-electronics.example", true, new[]
+            {
+                ("Thực tập sinh Kỹ thuật Điện tử", "Điện - Điện tử", "Bắc Ninh", "5 - 7 triệu", 6, 35,
+                    "Hỗ trợ kỹ sư kiểm tra, hiệu chỉnh dây chuyền lắp ráp bo mạch; ghi nhận và phân tích lỗi sản phẩm.",
+                    "Sinh viên Điện - Điện tử, đọc được sơ đồ mạch, biết dùng máy đo cơ bản. Có xe đưa đón."),
+                ("Thực tập sinh Lập trình nhúng", "Điện - Điện tử", "Bắc Ninh", "6 - 8 triệu", 2, 26,
+                    "Viết firmware cho vi điều khiển STM32, kiểm thử giao tiếp UART/I2C trên thiết bị thật.",
+                    "Biết C, hiểu kiến trúc vi điều khiển; từng làm đồ án với Arduino/STM32 là lợi thế.")
+            }),
+            ("Công ty CP Du lịch Biển Xanh", "Sơn Trà, Đà Nẵng", "bienxanh-travel.example", true, new[]
+            {
+                ("Thực tập sinh Hướng dẫn viên tiếng Anh", "Ngôn ngữ Anh", "Đà Nẵng", "3 - 5 triệu", 5, 32,
+                    "Đi tour cùng hướng dẫn viên chính, hỗ trợ khách quốc tế, giới thiệu điểm đến bằng tiếng Anh.",
+                    "Tiếng Anh giao tiếp tốt (IELTS 6.0 hoặc tương đương), năng động, sức khỏe tốt."),
+                ("Thực tập sinh Kinh doanh tour", "Quản trị kinh doanh", "Đà Nẵng", "3 - 5 triệu + hoa hồng", 3, 4,
+                    "Tư vấn và chăm sóc khách đặt tour, phối hợp với khách sạn và nhà xe để chốt dịch vụ.",
+                    "Giao tiếp tốt, thích ngành du lịch, biết dùng Excel và các kênh bán hàng online.")
+            }),
+            ("Công ty TNHH Kiểm toán An Tín", "Đống Đa, Hà Nội", "antin-audit.example", true, new[]
+            {
+                ("Thực tập sinh Kiểm toán", "Kế toán", "Hà Nội", "4 - 6 triệu", 6, 40,
+                    "Tham gia đoàn kiểm toán báo cáo tài chính, kiểm tra chứng từ và lập giấy tờ làm việc.",
+                    "Sinh viên Kế toán/Kiểm toán năm cuối, Excel tốt, sẵn sàng đi công tác ngắn ngày."),
+                ("Thực tập sinh Tư vấn thuế", "Tài chính - Ngân hàng", "Hà Nội", "4 - 6 triệu", 2, 15,
+                    "Hỗ trợ chuyên viên rà soát hồ sơ thuế doanh nghiệp, cập nhật văn bản pháp luật thuế mới.",
+                    "Nắm kiến thức thuế TNDN, GTGT; cẩn thận, ham học hỏi.")
+            }),
+            ("Công ty CP Giáo dục EduNext", "Thanh Xuân, Hà Nội", "edunext.example", true, new[]
+            {
+                ("Thực tập sinh Kiểm thử phần mềm (QA)", "CNTT", "Hà Nội", "4 - 6 triệu", 3, 21,
+                    "Viết test case, kiểm thử chức năng nền tảng học trực tuyến, báo lỗi và theo dõi trên Jira.",
+                    "Hiểu quy trình phát triển phần mềm, tư duy logic tốt; biết SQL cơ bản là lợi thế."),
+                ("Thực tập sinh Trợ giảng tiếng Anh", "Ngôn ngữ Anh", "Hà Nội", "3 - 4 triệu", 4, 12,
+                    "Hỗ trợ giáo viên lớp tiếng Anh trẻ em, chấm bài và chăm sóc học viên.",
+                    "Phát âm chuẩn, yêu trẻ, có thể làm buổi tối và cuối tuần."),
+                ("Thực tập sinh Phân tích dữ liệu", "CNTT", "Hà Nội", "5 - 7 triệu", 2, 27,
+                    "Làm sạch và phân tích dữ liệu học tập, xây dashboard theo dõi tiến độ học viên bằng Power BI.",
+                    "Biết SQL, Excel nâng cao hoặc Python (pandas); có tư duy trình bày số liệu.")
+            }),
+            // Doanh nghiệp mới đăng ký, chờ Khoa duyệt (để demo chức năng duyệt doanh nghiệp)
+            ("Công ty TNHH Nông sản Đồng Xanh", "Thủ Đức, TP. Hồ Chí Minh", "dongxanh-agri.example", false, new[]
+            {
+                ("Thực tập sinh Quản trị chuỗi cung ứng", "Quản trị kinh doanh", "TP. Hồ Chí Minh", "4 - 5 triệu", 2, 30,
+                    "Theo dõi tồn kho, lập kế hoạch thu mua nông sản và giao hàng cho chuỗi cửa hàng.",
+                    "Sinh viên QTKD/Logistics, Excel tốt, chủ động làm việc với nhà cung cấp.")
+            })
+        };
+
+        foreach (var c in companies)
+        {
+            if (context.Companies.Any(x => x.CompanyName == c.Name))
+            {
+                continue;
+            }
+
+            var company = new Company
+            {
+                CompanyName = c.Name, Address = c.Address, Website = "https://" + c.Domain,
+                ContactEmail = "tuyendung@" + c.Domain, IsApproved = c.Approved
+            };
+            context.Companies.Add(company);
+            foreach (var j in c.Jobs)
+            {
+                context.JobPosts.Add(new JobPost
+                {
+                    Company = company, Title = j.Title, Major = j.Major, Location = j.Location,
+                    SalaryRange = j.Salary, Quantity = j.Qty, ExpireDate = DateTime.Now.AddDays(j.Days),
+                    Description = j.Desc, Requirements = j.Req, IsActive = true
+                });
+            }
+        }
+        context.SaveChanges();
     }
 
     /// <summary>
