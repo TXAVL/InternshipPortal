@@ -53,11 +53,11 @@ echo [3/4] Commit ma nguon...
 echo ===================================================
 git add InternshipPortal.Web/Views/Dashboard/Index.cshtml InternshipPortal.Web/wwwroot/css/site.css InternshipPortal.Tests/SettingsDashboardTests.cs submit-pr.py submit-work-dashboard-links.bat
 git diff --cached --quiet
-if %ERRORLEVEL% neq 0 (
+if !ERRORLEVEL! neq 0 (
     git commit -m "%COMMIT_MSG%"
-    if %ERRORLEVEL% neq 0 (
-        echo [ERROR] Commit that bai!
-        exit /b %ERRORLEVEL%
+    if !ERRORLEVEL! neq 0 (
+        echo [ERROR] Commit that bai.
+        exit /b !ERRORLEVEL!
     )
     echo [OK] Da commit code vao nhanh %BRANCH%.
 ) else (
