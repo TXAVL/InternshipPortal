@@ -145,13 +145,25 @@ function Start-DeviceFlow {
     $interval = if ($res.Data.interval) { [int]$res.Data.interval } else { 5 }
     $expiresIn = if ($res.Data.expires_in) { [int]$res.Data.expires_in } else { 900 }
 
+    # Copy ma vao clipboard roi doc lai de chac chan (khong bao "da copy" khi that ra chua copy)
+    $copied = $false
     try {
-        $userCode | clip
+        Set-Clipboard -Value $userCode
+        Start-Sleep -Milliseconds 200
+        $copied = ((Get-Clipboard) -join "").Trim() -eq $userCode
     } catch {}
+    if (-not $copied) {
+        try { $userCode | clip; Start-Sleep -Milliseconds 200; $copied = ((Get-Clipboard) -join "").Trim() -eq $userCode } catch {}
+    }
 
     Write-Host ""
     Write-Host "  1. Mo trang xac nhan:  $uri" -ForegroundColor Cyan
-    Write-Host "  2. Nhap ma uy quyen:   $userCode (Da copy san vao Clipboard)" -ForegroundColor Yellow
+    Write-Host "  2. Nhap ma uy quyen:   $userCode" -ForegroundColor Yellow
+    if ($copied) {
+        Write-Host "     Da copy ma vao Clipboard, chi can bam Ctrl+V tren trang GitHub." -ForegroundColor Green
+    } else {
+        Write-Host "     Khong copy duoc vao Clipboard, hay go tay ma o tren." -ForegroundColor Red
+    }
     Write-Host ""
     Write-Host "  Trinh duyet dang tu dong mo trang web..."
     Write-Host "  He thong dang cho ban bam [Authorize] tren GitHub..."

@@ -99,12 +99,34 @@ def http_json(url: str, method: str = "GET", data: dict | None = None, headers: 
         return e.code, body
 
 
-def copy_to_clipboard(text: str):
+def read_clipboard() -> str:
     try:
-        p = subprocess.Popen(["clip"], stdin=subprocess.PIPE, shell=True)
-        p.communicate(text.encode("utf-8"))
+        res = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard"],
+                             capture_output=True, text=True, timeout=10)
+        return res.stdout.strip()
     except Exception:
-        pass
+        return ""
+
+
+def copy_to_clipboard(text: str) -> bool:
+    """Copy vào clipboard rồi đọc lại để chắc chắn. Trả về True nếu clipboard đúng là đang chứa mã."""
+    attempts = [
+        # 1. PowerShell Set-Clipboard (giữ nguyên Unicode, không thêm xuống dòng)
+        lambda: subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-Clipboard -Value '{text}'"],
+                               capture_output=True, timeout=10),
+        # 2. clip.exe của Windows
+        lambda: subprocess.run(["clip"], input=text.encode("utf-16-le"), capture_output=True, timeout=10),
+    ]
+    for attempt in attempts:
+        try:
+            attempt()
+            for _ in range(5):  # clipboard có thể cần một chút thời gian mới cập nhật
+                if read_clipboard() == text:
+                    return True
+                time.sleep(0.2)
+        except Exception:
+            continue
+    return False
 
 
 def get_authenticated_user(token: str) -> dict | None:
@@ -136,10 +158,14 @@ def run_device_flow() -> str:
     interval = int(code_res.get("interval", 5))
     expires_in = int(code_res.get("expires_in", 900))
 
-    copy_to_clipboard(user_code)
+    copied = copy_to_clipboard(user_code)
 
     print(f"\n  1. Mở trang xác nhận:  \033[96m{uri}\033[0m")
-    print(f"  2. Nhập mã ủy quyền:   \033[93m\033[1m{user_code}\033[0m (Đã copy sẵn vào Clipboard!)")
+    print(f"  2. Nhập mã ủy quyền:   \033[93m\033[1m{user_code}\033[0m")
+    if copied:
+        print("     \033[92m✓ Đã copy mã vào Clipboard, chỉ cần bấm Ctrl+V trên trang GitHub.\033[0m")
+    else:
+        print("     \033[91m✗ Không copy được vào Clipboard, hãy gõ tay mã ở trên.\033[0m")
     print("\n  Trình duyệt đang tự động mở trang web...")
     print("  Hệ thống đang chờ bạn bấm [Authorize] trên GitHub...\n")
 
