@@ -51,7 +51,7 @@ echo.
 echo ===================================================
 echo [3/4] Commit ma nguon...
 echo ===================================================
-git add InternshipPortal.Web/Views/Dashboard/Index.cshtml InternshipPortal.Web/wwwroot/css/site.css InternshipPortal.Tests/SettingsDashboardTests.cs submit-pr.py submit-work-dashboard-links.bat
+git add InternshipPortal.Web/Views/Dashboard/Index.cshtml InternshipPortal.Web/wwwroot/css/site.css InternshipPortal.Tests/SettingsDashboardTests.cs submit-pr.py submit-pr.ps1 submit-work-dashboard-links.bat
 git diff --cached --quiet
 if !ERRORLEVEL! neq 0 (
     git commit -m "%COMMIT_MSG%"
@@ -84,18 +84,25 @@ if %ERRORLEVEL% equ 0 (
 
 if defined PYTHON_EXE (
     "%PYTHON_EXE%" submit-pr.py %BRANCH%
+    if !ERRORLEVEL! neq 0 exit /b !ERRORLEVEL!
 ) else (
-    echo [THONG BAO] May nay chua cai Python. Chay truc tiep bang Git va mo trinh duyet:
-    git push -u origin %BRANCH% --force
-    set "REPO_URL="
-    for /f "tokens=*" %%i in ('git config --get remote.origin.url 2^>nul') do set "REPO_URL=%%i"
-    if defined REPO_URL (
-        set "CLEAN_URL=!REPO_URL!"
-        set "CLEAN_URL=!CLEAN_URL:git@github.com:=https://github.com/!"
-        if "!CLEAN_URL:~-4!"==".git" set "CLEAN_URL=!CLEAN_URL:~0,-4!"
-        set "PR_URL=!CLEAN_URL!/compare/main...%BRANCH%?expand=1"
-        echo Dang mo link Pull Request: !PR_URL!
-        start "" "!PR_URL!"
+    where powershell >nul 2>nul
+    if !ERRORLEVEL! equ 0 (
+        powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0submit-pr.ps1" "%BRANCH%"
+        if !ERRORLEVEL! neq 0 exit /b !ERRORLEVEL!
+    ) else (
+        echo [THONG BAO] May nay chua cai Python/PowerShell. Chay truc tiep bang Git va mo trinh duyet:
+        git push -u origin %BRANCH% --force
+        set "REPO_URL="
+        for /f "tokens=*" %%i in ('git config --get remote.origin.url 2^>nul') do set "REPO_URL=%%i"
+        if defined REPO_URL (
+            set "CLEAN_URL=!REPO_URL!"
+            set "CLEAN_URL=!CLEAN_URL:git@github.com:=https://github.com/!"
+            if "!CLEAN_URL:~-4!"==".git" set "CLEAN_URL=!CLEAN_URL:~0,-4!"
+            set "PR_URL=!CLEAN_URL!/compare/main...%BRANCH%?expand=1"
+            echo Dang mo link Pull Request: !PR_URL!
+            start "" "!PR_URL!"
+        )
     )
 )
 
