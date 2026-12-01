@@ -1,8 +1,26 @@
-﻿@{
+@model HomeViewModel
+@inject SiteSettingsStore SiteStore
+@{
     ViewData["Title"] = "Trang chủ";
+    var org = SiteStore.Current.OrganizationName;
     var isAdmin = User.IsInRole(Roles.Admin);
     var isCompany = User.IsInRole(Roles.Company);
     var isStudent = User.IsInRole(Roles.Student);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+
+    var stats = new (string Icon, int Value, string Label)[]
+    {
+        ("bi-building-check", Model.ApprovedCompanies, "Doanh nghiệp đối tác"),
+        ("bi-briefcase", Model.OpenJobs, "Vị trí đang tuyển"),
+        ("bi-people", Model.Students, "Sinh viên trên hệ thống"),
+        ("bi-patch-check", Model.AcceptedStudents, "Sinh viên đã có nơi thực tập")
+    };
+    var roles = new (string Icon, string Title, string[] Items)[]
+    {
+        ("bi-mortarboard", "Sinh viên", new[] { "Tìm và lọc tin theo ngành, địa điểm", "Nộp hồ sơ kèm CV, theo dõi trạng thái", "Viết báo cáo tuần bằng trình soạn thảo", "Xem điểm khi Khoa công bố" }),
+        ("bi-buildings", "Doanh nghiệp", new[] { "Đăng tin tuyển thực tập", "Xem nhanh CV, mời phỏng vấn, nhận người", "Nhận xét báo cáo tuần của thực tập sinh", "Chấm điểm cuối kỳ (40%)" }),
+        ("bi-bank", "Khoa / Nhà trường", new[] { "Duyệt doanh nghiệp tham gia", "Theo dõi số liệu trên trang Tổng quan", "Chấm điểm và công bố kết quả (60%)", "Xuất Excel hồ sơ và bảng điểm" })
+    };
     var steps = new (string Icon, string Title, string Text)[]
     {
         ("bi-megaphone", "Đăng tin tuyển dụng", "Doanh nghiệp đăng vị trí thực tập, Khoa duyệt doanh nghiệp."),
@@ -10,45 +28,333 @@
         ("bi-journal-text", "Nhật ký hàng tuần", "Sinh viên trúng tuyển báo cáo mỗi tuần, Khoa và doanh nghiệp nhận xét."),
         ("bi-award", "Chấm điểm cuối kỳ", "Điểm tổng kết gồm 40% doanh nghiệp và 60% Khoa.")
     };
+    // Cảm nhận mẫu để minh họa (dữ liệu demo, không phải sinh viên thật)
+    var reviews = new (string Name, string Info, int Stars, string Text)[]
+    {
+        ("Nguyễn Minh Anh", "CNTT K17 · Thực tập Web .NET", 5, "Mình nộp CV, được mời phỏng vấn và nhận kết quả ngay trên cổng, không phải hỏi qua lại bằng email. Báo cáo tuần có nhận xét của mentor nên biết mình cần sửa gì."),
+        ("Trần Quốc Bảo", "Hệ thống thông tin K16 · Thực tập Kiểm thử", 4, "Danh sách tin rõ ràng, lọc theo ngành rất nhanh. Phần nhật ký tuần giúp mình ghi lại công việc để cuối kỳ viết báo cáo dễ hơn nhiều."),
+        ("Lê Thu Hà", "Kỹ thuật phần mềm K17 · Thực tập Front-end", 5, "Giao diện dễ dùng trên điện thoại, đổi được theme. Điểm cuối kỳ được công bố minh bạch, có cả nhận xét của doanh nghiệp và Khoa.")
+    };
+    var faqs = new (string Q, string A)[]
+    {
+        ("Sinh viên đăng ký tài khoản thế nào?", "Bấm Đăng ký, nhập mã sinh viên, họ tên và email. Nếu Khoa tạm khóa đăng ký, hãy liên hệ văn phòng Khoa để được cấp tài khoản."),
+        ("Có thể nộp nhiều hồ sơ cùng lúc không?", "Được. Mỗi tin chỉ nộp một lần; trạng thái từng hồ sơ hiện trong Cổng sinh viên."),
+        ("Báo cáo tuần nộp khi nào?", "Sau khi trúng tuyển, mỗi tuần nộp một báo cáo. Khoa và doanh nghiệp sẽ nhận xét trực tiếp trên báo cáo."),
+        ("Điểm thực tập được tính ra sao?", "Điểm cuối kỳ = 40% điểm doanh nghiệp + 60% điểm Khoa. Sinh viên chỉ thấy điểm sau khi Khoa công bố."),
+        ("Doanh nghiệp muốn tham gia thì làm gì?", "Liên hệ Khoa để được tạo tài khoản. Sau khi Khoa duyệt, doanh nghiệp có thể đăng tin và nhận hồ sơ.")
+    };
+    string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? "?" : (parts.Length == 1 ? parts[0][..1] : parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
+    }
 }
 
-<section class="home-hero">
-    <div class="eyebrow mb-2">Cổng thực tập sinh viên</div>
-    <h1 class="mb-3">Theo dõi thực tập từ ứng tuyển đến điểm cuối kỳ</h1>
-    <p class="lead mb-4">Một nơi cho sinh viên, doanh nghiệp và Khoa: tin tuyển dụng, hồ sơ, nhật ký hàng tuần và bảng điểm.</p>
-    <div class="d-flex flex-wrap gap-2">
-        <a asp-controller="Job" asp-action="Index" class="btn btn-primary px-4"><i class="bi bi-search me-1"></i>Xem tin tuyển dụng</a>
-        @if (isAdmin)
+<!-- ========== Banner + tìm kiếm ========== -->
+<section class="hero-band">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="eyebrow hero-eyebrow mb-2"><i class="bi bi-stars me-1"></i>Cổng thực tập @org</div>
+                <h1 class="mb-3">Đón lấy <span class="hero-hl">@Model.OpenJobs cơ hội thực tập</span> từ @Model.ApprovedCompanies doanh nghiệp đối tác</h1>
+                <p class="lead mb-0">Tìm vị trí phù hợp, nộp CV một chạm và theo dõi cả kỳ thực tập đến điểm cuối kỳ.</p>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <partial name="_HeroArt" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<form asp-controller="Job" asp-action="Index" method="get" class="hero-search" role="search" aria-label="Tìm vị trí thực tập">
+    <div class="row g-2 align-items-stretch">
+        <div class="col-lg-5">
+            <div class="input-group h-100">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="keyword" class="form-control" placeholder="Chức danh, kỹ năng, tên công ty..." aria-label="Từ khóa">
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <select name="major" class="form-select h-100" aria-label="Ngành nghề">
+                <option value="">Tất cả ngành nghề</option>
+                @foreach (var m in Model.Majors) { <option value="@m.Name">@m.Name</option> }
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <select name="location" class="form-select h-100" aria-label="Địa điểm">
+                <option value="">Tất cả địa điểm</option>
+                @foreach (var l in Model.Locations) { <option value="@l">@l</option> }
+            </select>
+        </div>
+        <div class="col-lg-2 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-search me-1"></i>Tìm việc</button>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 small">
+        <span class="text-secondary">Ngành được tìm nhiều:</span>
+        @foreach (var m in Model.Majors.Take(5))
         {
-            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary px-4">Mở bảng tổng quan</a>
+            <a asp-controller="Job" asp-action="Index" asp-route-major="@m.Name" class="tag-link">@m.Name</a>
         }
-        else if (isCompany)
+        <span class="ms-auto">
+            @if (isAdmin) { <a asp-controller="Dashboard" asp-action="Index">Mở Tổng quan <i class="bi bi-arrow-right"></i></a> }
+            else if (isCompany) { <a asp-controller="Application" asp-action="Index">Xem hồ sơ ứng tuyển <i class="bi bi-arrow-right"></i></a> }
+            else if (isStudent) { <a asp-controller="StudentPortal" asp-action="Index">Vào cổng sinh viên <i class="bi bi-arrow-right"></i></a> }
+            else if (SiteStore.Current.AllowStudentRegistration) { <a asp-controller="Account" asp-action="Register">Tạo hồ sơ sinh viên để ứng tuyển nhanh <i class="bi bi-arrow-right"></i></a> }
+        </span>
+    </div>
+</form>
+
+<!-- ========== Số liệu ========== -->
+<section class="mb-5" aria-label="Số liệu hệ thống">
+    <div class="row g-3">
+        @foreach (var s in stats)
         {
-            <a asp-controller="Application" asp-action="Index" class="btn btn-outline-primary px-4">Xem hồ sơ ứng tuyển</a>
-        }
-        else if (isStudent)
-        {
-            <a asp-controller="StudentPortal" asp-action="Index" class="btn btn-outline-primary px-4">Vào cổng sinh viên</a>
-        }
-        else
-        {
-            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary px-4">Đăng nhập</a>
+            <div class="col-6 col-lg-3">
+                <div class="home-stat">
+                    <i class="bi @s.Icon"></i>
+                    <div>
+                        <div class="home-stat-value">@s.Value</div>
+                        <div class="small text-secondary">@s.Label</div>
+                    </div>
+                </div>
+            </div>
         }
     </div>
 </section>
 
-<section class="pb-4">
+<!-- ========== Việc làm (tab) ========== -->
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <ul class="nav job-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-new" type="button" role="tab" aria-controls="tab-new" aria-selected="true">Việc làm mới nhất</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-soon" type="button" role="tab" aria-controls="tab-soon" aria-selected="false">Sắp hết hạn nộp</button>
+            </li>
+        </ul>
+        <a asp-controller="Job" asp-action="Index" class="small fw-semibold">Xem tất cả việc làm <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="tab-content">
+        @foreach (var (paneId, list, active) in new[] { ("tab-new", Model.LatestJobs, true), ("tab-soon", Model.ExpiringJobs, false) })
+        {
+            <div class="tab-pane fade @(active ? "show active" : "")" id="@paneId" role="tabpanel">
+                @if (!list.Any())
+                {
+                    <p class="text-secondary">Hiện chưa có vị trí nào đang tuyển.</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var j in list)
+                        {
+                            var daysLeft = (j.ExpireDate.Date - DateTime.Today).Days;
+                            <div class="col-md-6">
+                                <a asp-controller="Job" asp-action="Detail" asp-route-id="@j.Id" class="job-row card-link">
+                                    <partial name="_CompanyLogo" model='(j.Company.CompanyName, j.Company.LogoPath, "")' />
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="job-row-title">@j.Title</span>
+                                        <span class="job-row-company">@j.Company.CompanyName</span>
+                                        <span class="job-row-meta">
+                                            <span class="text-success"><i class="bi bi-cash-coin me-1"></i>@j.SalaryRange</span>
+                                            <span><i class="bi bi-geo-alt me-1"></i>@j.Location</span>
+                                        </span>
+                                    </span>
+                                    <span class="job-badges">
+                                        @if (daysLeft <= 7) { <span class="badge-soft badge-hot">Còn @daysLeft ngày</span> }
+                                        <span class="badge-soft">@j.Major</span>
+                                    </span>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ========== Ngành nghề ========== -->
+@if (Model.Majors.Any())
+{
+    <section class="mb-5">
+        <div class="eyebrow mb-2">Ngành nghề</div>
+        <h2 class="section-title mb-3">Thực tập theo ngành</h2>
+        <div class="row g-3">
+            @foreach (var m in Model.Majors)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a asp-controller="Job" asp-action="Index" asp-route-major="@m.Name" class="major-card card-link">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span class="fw-semibold">@m.Name</span>
+                        <span class="small text-secondary">@m.Count vị trí</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- ========== Nhà tuyển dụng hàng đầu ========== -->
+@if (Model.TopEmployers.Any())
+{
+    <section class="mb-5">
+        <div class="eyebrow mb-2">Đối tác</div>
+        <h2 class="section-title mb-3">Nhà tuyển dụng hàng đầu</h2>
+        <div class="row g-3">
+            @foreach (var c in Model.TopEmployers)
+            {
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a asp-controller="Job" asp-action="Index" asp-route-keyword="@c.Name" class="employer-card card-link">
+                        <partial name="_CompanyLogo" model='(c.Name, c.LogoPath, "job-logo-lg")' />
+                        <span class="fw-semibold small text-center">@c.Name</span>
+                        <span class="small text-secondary">@c.Jobs việc làm</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- ========== Giới thiệu ========== -->
+<section class="mb-5" id="gioi-thieu">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-5 order-lg-2">
+            <partial name="_AboutArt" />
+        </div>
+        <div class="col-lg-7">
+            <div class="eyebrow mb-2">Giới thiệu</div>
+            <h2 class="section-title">Về @org</h2>
+            <p class="text-secondary">
+                @org là đơn vị phụ trách học phần thực tập doanh nghiệp. Mỗi học kỳ, Khoa phối hợp với các doanh nghiệp đối tác
+                để đưa sinh viên đi thực tập, theo dõi quá trình làm việc và đánh giá kết quả cuối kỳ.
+            </p>
+            <h3 class="h5 fw-bold mt-4">Về hệ thống</h3>
+            <p class="text-secondary">
+                Cổng thực tập thay cho việc trao đổi qua email và bảng tính rời rạc: mọi tin tuyển dụng, hồ sơ, báo cáo tuần
+                và điểm số nằm chung một chỗ, đúng người đúng quyền.
+            </p>
+            <ul class="list-unstyled check-list mb-0">
+                <li><i class="bi bi-check-circle-fill"></i>Phân quyền rõ ràng cho Sinh viên, Doanh nghiệp và Khoa</li>
+                <li><i class="bi bi-check-circle-fill"></i>Theo dõi trạng thái hồ sơ: Chờ duyệt → Phỏng vấn → Trúng tuyển</li>
+                <li><i class="bi bi-check-circle-fill"></i>Báo cáo tuần có nhận xét của mentor và doanh nghiệp</li>
+                <li><i class="bi bi-check-circle-fill"></i>Chấm điểm 40/60, công bố minh bạch, xuất Excel</li>
+                <li><i class="bi bi-check-circle-fill"></i>Dùng tốt trên điện thoại, có 15 giao diện màu</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ========== Dành cho ai ========== -->
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <div class="eyebrow mb-2">Dành cho ai</div>
+        <h2 class="section-title">Mỗi vai trò một công cụ riêng</h2>
+    </div>
+    <div class="row g-3">
+        @foreach (var r in roles)
+        {
+            <div class="col-md-4">
+                <div class="card role-card h-100">
+                    <span class="step-icon mb-3"><i class="bi @r.Icon"></i></span>
+                    <h3 class="h5 fw-bold">@r.Title</h3>
+                    <ul class="list-unstyled check-list small mb-0">
+                        @foreach (var item in r.Items)
+                        {
+                            <li><i class="bi bi-check2"></i>@item</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ========== Quy trình ========== -->
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <div class="eyebrow mb-2">Quy trình</div>
+        <h2 class="section-title">4 bước của một kỳ thực tập</h2>
+    </div>
     <div class="row g-3">
         @for (var i = 0; i < steps.Length; i++)
         {
             <div class="col-12 col-sm-6 col-lg-3">
-                <div class="card step-card">
+                <div class="card step-card h-100">
                     <span class="step-icon"><i class="bi @steps[i].Icon"></i></span>
                     <div class="step-no">BƯỚC @(i + 1)</div>
-                    <h2 class="h6 fw-bold mt-1">@steps[i].Title</h2>
+                    <h3 class="h6 fw-bold mt-1">@steps[i].Title</h3>
                     <p class="small text-secondary mb-0">@steps[i].Text</p>
                 </div>
             </div>
         }
     </div>
 </section>
+
+<!-- ========== Đánh giá của sinh viên ========== -->
+<section class="mb-5" id="danh-gia">
+    <div class="text-center mb-4">
+        <div class="eyebrow mb-2">Đánh giá</div>
+        <h2 class="section-title">Sinh viên nói gì về cổng thực tập</h2>
+    </div>
+    <div class="row g-3">
+        @foreach (var r in reviews)
+        {
+            <div class="col-md-4">
+                <figure class="card review-card h-100 mb-0">
+                    <div class="review-stars mb-2" aria-label="@r.Stars trên 5 sao">
+                        @for (var s = 1; s <= 5; s++)
+                        {
+                            <i class="bi @(s <= r.Stars ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                    </div>
+                    <blockquote class="mb-3"><p class="mb-0">“@r.Text”</p></blockquote>
+                    <figcaption class="d-flex align-items-center gap-2 mt-auto">
+                        <span class="review-avatar">@Initials(r.Name)</span>
+                        <span>
+                            <span class="d-block fw-semibold">@r.Name</span>
+                            <span class="d-block small text-secondary">@r.Info</span>
+                        </span>
+                    </figcaption>
+                </figure>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ========== Câu hỏi thường gặp ========== -->
+<section class="mb-5" id="hoi-dap">
+    <div class="text-center mb-4">
+        <div class="eyebrow mb-2">Hỏi đáp</div>
+        <h2 class="section-title">Câu hỏi thường gặp</h2>
+    </div>
+    <div class="accordion mx-auto" id="faq" style="max-width: 820px">
+        @for (var i = 0; i < faqs.Length; i++)
+        {
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#faq-@i" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="faq-@i">@faqs[i].Q</button>
+                </h3>
+                <div id="faq-@i" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#faq">
+                    <div class="accordion-body text-secondary">@faqs[i].A</div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ========== Kêu gọi ========== -->
+@if (!signedIn)
+{
+    <section class="home-cta mb-2">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Sẵn sàng cho kỳ thực tập?</h2>
+            <p class="mb-0">Tạo tài khoản sinh viên để nộp hồ sơ và theo dõi kết quả.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (SiteStore.Current.AllowStudentRegistration) { <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-4">Đăng ký</a> }
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">Đăng nhập</a>
+        </div>
+    </section>
+}

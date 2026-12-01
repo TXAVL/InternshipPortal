@@ -81,8 +81,9 @@
                         </h5>
 
                         <div class="text-secondary small mb-3">
-                            <div class="mb-1 text-truncate">
-                                <i class="bi bi-building me-1 text-primary"></i> @(item.Company?.CompanyName ?? "Doanh nghiệp đối tác")
+                            <div class="mb-2 d-flex align-items-center gap-2 min-w-0">
+                                <partial name="_CompanyLogo" model='(item.Company?.CompanyName, item.Company?.LogoPath, "job-logo-sm")' />
+                                <span class="text-truncate">@(item.Company?.CompanyName ?? "Doanh nghiệp đối tác")</span>
                             </div>
                             <div class="mb-1 text-truncate">
                                 <i class="bi bi-geo-alt-fill me-1 text-danger"></i> @item.Location

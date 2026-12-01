@@ -20,7 +20,7 @@
                     <h5 class="mb-0 fw-bold">✏️ Chỉnh Sửa Doanh Nghiệp Đối Tác</h5>
                 </div>
                 <div class="card-body p-4 p-md-5">
-                    <form asp-action="Edit" method="post">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
                         <input type="hidden" asp-for="Id" />
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
@@ -28,6 +28,25 @@
                             <label asp-for="CompanyName" class="form-label fw-semibold">Tên doanh nghiệp <span class="text-danger">*</span></label>
                             <input asp-for="CompanyName" class="form-control" required />
                             <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="logoFile" class="form-label fw-semibold">Logo doanh nghiệp</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <partial name="_CompanyLogo" model='(Model.CompanyName, Model.LogoPath, "job-logo-lg")' />
+                                <div class="flex-grow-1">
+                                    <input type="file" id="logoFile" name="logoFile" class="form-control" accept="image/png,image/jpeg,image/webp" />
+                                    <div class="form-text">PNG, JPG hoặc WEBP, tối đa 2MB. Để trống nếu giữ logo cũ.</div>
+                                    @if (!string.IsNullOrEmpty(Model.LogoPath))
+                                    {
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" name="removeLogo" value="true" id="removeLogo" />
+                                            <label class="form-check-label small" for="removeLogo">Xóa logo hiện tại</label>
+                                        </div>
+                                    }
+                                    @Html.ValidationMessage("logoFile", new { @class = "text-danger small" })
+                                </div>
+                            </div>
                         </div>
 
                         <div class="mb-3">

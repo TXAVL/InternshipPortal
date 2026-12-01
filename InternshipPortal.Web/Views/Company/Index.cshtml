@@ -78,7 +78,8 @@
                                 </span>
                             </div>
 
-                            <h5 class="card-title fw-bold mb-2">
+                            <h5 class="card-title fw-bold mb-2 d-flex align-items-center gap-2">
+                                <partial name="_CompanyLogo" model='(c.CompanyName, c.LogoPath, "job-logo-sm")' />
                                 <a asp-action="Detail" asp-route-id="@c.Id" class="text-decoration-none text-dark">
                                     @c.CompanyName
                                 </a>

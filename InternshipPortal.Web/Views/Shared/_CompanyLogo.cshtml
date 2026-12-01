@@ -1,0 +1,18 @@
+@model (string? Name, string? LogoPath, string Css)
+@* Logo doanh nghiệp: có ảnh thì hiện ảnh, chưa có thì hiện chữ viết tắt của tên công ty *@
+@{
+    var name = Model.Name ?? "Doanh nghiệp";
+    var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Where(p => !new[] { "công", "ty", "tnhh", "cổ", "phần", "cp", "tập", "đoàn" }.Contains(p.ToLowerInvariant()))
+        .ToArray();
+    if (parts.Length == 0) parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length == 0 ? "?" : (parts.Length == 1 ? parts[0][..Math.Min(2, parts[0].Length)] : parts[0][..1] + parts[1][..1]).ToUpperInvariant();
+}
+@if (!string.IsNullOrEmpty(Model.LogoPath))
+{
+    <span class="job-logo has-img @Model.Css"><img src="@Model.LogoPath" alt="Logo @name" loading="lazy" /></span>
+}
+else
+{
+    <span class="job-logo @Model.Css" aria-hidden="true">@initials</span>
+}

@@ -107,9 +107,51 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-top py-3 text-center text-muted">
+    <footer class="site-footer">
         <div class="container">
-            <p class="mb-0 small">&copy; @DateTime.Now.Year @SiteStore.Current.OrganizationName · Hệ thống quản lý thực tập</p>
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="footer-brand" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-mortarboard-fill"></i>@SiteStore.Current.OrganizationName
+                    </a>
+                    <p class="small mt-2 mb-3">Cổng thực tập kết nối sinh viên, doanh nghiệp và Khoa: tin tuyển dụng, hồ sơ, báo cáo tuần và điểm cuối kỳ trong một hệ thống.</p>
+                    <div class="d-flex gap-2">
+                        <span class="footer-social" title="Facebook"><i class="bi bi-facebook"></i></span>
+                        <span class="footer-social" title="YouTube"><i class="bi bi-youtube"></i></span>
+                        <span class="footer-social" title="LinkedIn"><i class="bi bi-linkedin"></i></span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <h2 class="footer-title">Khám phá</h2>
+                    <ul class="list-unstyled footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a asp-controller="Job" asp-action="Index">Tin tuyển dụng</a></li>
+                        <li><a asp-controller="Home" asp-action="Index" asp-fragment="gioi-thieu">Giới thiệu</a></li>
+                        <li><a asp-controller="Home" asp-action="Index" asp-fragment="danh-gia">Đánh giá</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <h2 class="footer-title">Hỗ trợ</h2>
+                    <ul class="list-unstyled footer-links">
+                        <li><a asp-controller="Home" asp-action="Index" asp-fragment="hoi-dap">Câu hỏi thường gặp</a></li>
+                        <li><a asp-controller="Account" asp-action="Login">Đăng nhập</a></li>
+                        @if (SiteStore.Current.AllowStudentRegistration) { <li><a asp-controller="Account" asp-action="Register">Đăng ký sinh viên</a></li> }
+                        <li><a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 col-lg-4">
+                    <h2 class="footer-title">Liên hệ</h2>
+                    <ul class="list-unstyled footer-contact small">
+                        <li><i class="bi bi-geo-alt"></i>Văn phòng Khoa – @SiteStore.Current.OrganizationName</li>
+                        <li><i class="bi bi-envelope"></i>Liên hệ qua văn phòng Khoa để được cấp tài khoản doanh nghiệp</li>
+                        <li><i class="bi bi-clock"></i>Thứ 2 – Thứ 6, 7:30 – 17:00</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; @DateTime.Now.Year @SiteStore.Current.OrganizationName · Hệ thống quản lý thực tập</span>
+                <span>ASP.NET Core 8 · SQL Server</span>
+            </div>
         </div>
     </footer>
 

@@ -10,10 +10,12 @@ namespace InternshipPortal.Web.Controllers;
 public class CompanyController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IWebHostEnvironment _env;
 
-    public CompanyController(ApplicationDbContext context)
+    public CompanyController(ApplicationDbContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _env = env;
     }
 
     // GET: /Company
@@ -66,9 +68,17 @@ public class CompanyController : Controller
     [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Company company)
+    public async Task<IActionResult> Create(Company company, IFormFile? logoFile)
     {
         ModelState.Remove("JobPosts");
+        company.LogoPath = null; // chỉ nhận logo qua file tải lên, không nhận đường dẫn gõ tay
+
+        if (ModelState.IsValid && logoFile != null)
+        {
+            var (path, error) = await LogoStorage.SaveAsync(logoFile, _env.WebRootPath);
+            if (error != null) ModelState.AddModelError("logoFile", error);
+            company.LogoPath = path;
+        }
 
         if (ModelState.IsValid)
         {
@@ -98,7 +108,7 @@ public class CompanyController : Controller
     [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Company company)
+    public async Task<IActionResult> Edit(int id, Company company, IFormFile? logoFile, bool removeLogo = false)
     {
         if (id != company.Id)
         {
@@ -107,8 +117,20 @@ public class CompanyController : Controller
 
         ModelState.Remove("JobPosts");
 
+        // Logo hiện tại lấy từ CSDL (form không gửi đường dẫn logo)
+        var oldLogo = await _context.Companies.Where(c => c.Id == id).Select(c => c.LogoPath).FirstOrDefaultAsync();
+        company.LogoPath = removeLogo ? null : oldLogo;
+
+        if (ModelState.IsValid && logoFile != null)
+        {
+            var (path, error) = await LogoStorage.SaveAsync(logoFile, _env.WebRootPath);
+            if (error != null) ModelState.AddModelError("logoFile", error);
+            else company.LogoPath = path;
+        }
+
         if (ModelState.IsValid)
         {
+            if (company.LogoPath != oldLogo) LogoStorage.Delete(oldLogo, _env.WebRootPath);
             try
             {
                 _context.Update(company);

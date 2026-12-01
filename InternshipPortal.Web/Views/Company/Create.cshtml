@@ -19,13 +19,20 @@
                     <h5 class="mb-0 fw-bold"><i class="bi bi-building me-1"></i> Thêm Doanh Nghiệp Đối Tác Mới</h5>
                 </div>
                 <div class="card-body p-4 p-md-5">
-                    <form asp-action="Create" method="post">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                         <div class="mb-3">
                             <label asp-for="CompanyName" class="form-label fw-semibold">Tên doanh nghiệp <span class="text-danger">*</span></label>
                             <input asp-for="CompanyName" class="form-control" placeholder="VD: Tập đoàn FPT" required />
                             <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="logoFile" class="form-label fw-semibold">Logo doanh nghiệp</label>
+                            <input type="file" id="logoFile" name="logoFile" class="form-control" accept="image/png,image/jpeg,image/webp" />
+                            <div class="form-text">PNG, JPG hoặc WEBP, tối đa 2MB. Nên dùng ảnh vuông.</div>
+                            @Html.ValidationMessage("logoFile", new { @class = "text-danger small" })
                         </div>
 
                         <div class="mb-3">

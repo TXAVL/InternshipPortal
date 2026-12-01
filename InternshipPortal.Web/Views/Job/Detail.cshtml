@@ -172,7 +172,10 @@
         <!-- Thông tin doanh nghiệp -->
         <div class="card shadow-sm border-0 rounded-3 p-3 p-md-4">
             <h5 class="fw-bold text-dark mb-3">Thông tin doanh nghiệp</h5>
-            <p class="fw-semibold mb-2 text-break">@(Model.Company?.CompanyName ?? "Doanh nghiệp đối tác")</p>
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <partial name="_CompanyLogo" model='(Model.Company?.CompanyName, Model.Company?.LogoPath, "job-logo-lg")' />
+                <p class="fw-semibold mb-0 text-break">@(Model.Company?.CompanyName ?? "Doanh nghiệp đối tác")</p>
+            </div>
             <p class="text-muted small mb-2">
                 <i class="bi bi-geo-alt me-1"></i>@(Model.Company?.Address ?? "Đang cập nhật")
             </p>

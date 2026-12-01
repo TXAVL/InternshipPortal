@@ -17,6 +17,9 @@ public class Company
 
     public bool IsApproved { get; set; } = true;
 
+    /// <summary>Đường dẫn web tới ảnh logo (vd /uploads/logos/abc.png); null thì hiện chữ viết tắt.</summary>
+    public string? LogoPath { get; set; }
+
     public List<JobPost> JobPosts { get; set; } = new();
 }
 

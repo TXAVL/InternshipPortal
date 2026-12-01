@@ -160,6 +160,11 @@ IF OBJECT_ID(N'[dbo].[Evaluations]', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.Eval
 BEGIN
     ALTER TABLE [dbo].[Evaluations] ADD [IsPublished] BIT NOT NULL CONSTRAINT [DF_Evaluations_IsPublished] DEFAULT 0;
     ALTER TABLE [dbo].[Evaluations] ADD [PublishedAt] DATETIME2 NULL;
+END
+
+IF COL_LENGTH(N'dbo.Companies', N'LogoPath') IS NULL
+BEGIN
+    ALTER TABLE [dbo].[Companies] ADD [LogoPath] NVARCHAR(300) NULL;
 END");
     }
 

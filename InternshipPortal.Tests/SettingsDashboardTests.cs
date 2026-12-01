@@ -98,7 +98,7 @@ public class SettingsDashboardTests
         Assert.Contains("ABC", html);
         Assert.Contains("ResetDemoData", html);
         Assert.Contains("href=\"/Company\"", html);
-        Assert.Contains("href=\"/\" class=\"stat-card\"", html); // Job là trang mặc định nên link rút gọn thành "/"
+        Assert.Contains("href=\"/Job\"", html);
         Assert.Contains("href=\"/Application\"", html);
         Assert.Contains("href=\"/Application?status=Accepted\"", html);
     }

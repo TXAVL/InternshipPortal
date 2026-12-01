@@ -20,7 +20,10 @@
                     <span class="badge @(Model.IsApproved ? "bg-success" : "bg-warning") mb-2">
                         @if (Model.IsApproved) { <text><i class="bi bi-check-circle me-1"></i>Đối tác chính thức</text> } else { <text><i class="bi bi-hourglass-split me-1"></i>Chưa duyệt</text> }
                     </span>
-                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-building me-1"></i> @Model.CompanyName</h2>
+                    <div class="d-flex align-items-center gap-3 mb-1">
+                        <partial name="_CompanyLogo" model='(Model.CompanyName, Model.LogoPath, "job-logo-lg")' />
+                        <h2 class="fw-bold text-dark mb-0">@Model.CompanyName</h2>
+                    </div>
                     <p class="text-muted mb-0">📍 @(Model.Address ?? "Địa chỉ đang cập nhật")</p>
                 </div>
                 @if (User.IsInRole(Roles.Admin))
