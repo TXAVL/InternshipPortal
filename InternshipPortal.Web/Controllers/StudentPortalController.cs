@@ -126,6 +126,13 @@ public class StudentPortalController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        // Khoa đã công bố điểm cuối kỳ = kỳ thực tập đã kết thúc, không nộp thêm báo cáo tuần
+        if (await _context.Evaluations.AnyAsync(e => e.ApplicationId == application.Id && e.IsPublished))
+        {
+            TempData["ErrorMessage"] = "Kỳ thực tập đã kết thúc (Khoa đã công bố điểm), không nộp thêm báo cáo tuần.";
+            return RedirectToAction(nameof(Index));
+        }
+
         // Mỗi tuần lịch chỉ được nộp 1 báo cáo cho mỗi đơn thực tập
         if (ReportWeek.HasSubmittedThisWeek(application))
         {

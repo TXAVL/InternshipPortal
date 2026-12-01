@@ -26,11 +26,17 @@
                     </div>
                     <p class="text-muted mb-0">📍 @(Model.Address ?? "Địa chỉ đang cập nhật")</p>
                 </div>
+                @if (User.IsInRole(Roles.Company) && User.GetRelatedId() == Model.Id)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil-square me-1"></i>Sửa hồ sơ công ty
+                    </a>
+                }
                 @if (User.IsInRole(Roles.Admin))
                 {
                     <div class="d-flex gap-2">
                         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
-                            ✏️ Sửa thông tin
+                            <i class="bi bi-pencil-square me-1"></i>Sửa thông tin
                         </a>
                         <form asp-action="ToggleApproval" asp-route-id="@Model.Id" method="post" class="d-inline"
                               data-txa-confirm="@(Model.IsApproved ? "Doanh nghiệp sẽ không còn được duyệt hợp tác." : "Doanh nghiệp sẽ được duyệt làm đối tác chính thức.")"

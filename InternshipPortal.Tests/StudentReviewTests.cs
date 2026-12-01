@@ -60,6 +60,20 @@ public class StudentReviewTests
         Assert.StartsWith("Đã sửa lại", review.Content);
     }
 
+    [Fact]
+    public async Task Ket_thuc_ky_thi_khong_nop_them_bao_cao_tuan()
+    {
+        var (appId, code) = Student(finished: true);
+        var sv = await Client.As(_app, code);
+        Assert.DoesNotContain("SubmitReport", await sv.HtmlAsync("/StudentPortal"));
+
+        await sv.PostAsync("/StudentPortal/SubmitReport", new Dictionary<string, string>
+        {
+            ["ApplicationId"] = appId.ToString(), ["TasksDone"] = "Cố nộp thêm sau khi có điểm", ["NextWeekPlan"] = ""
+        });
+        Assert.Equal(4, _app.Query(db => db.WeeklyReports.Count(w => w.ApplicationId == appId)));
+    }
+
     [Theory]
     [InlineData(0, "Nội dung đủ dài rồi")]
     [InlineData(6, "Nội dung đủ dài rồi")]

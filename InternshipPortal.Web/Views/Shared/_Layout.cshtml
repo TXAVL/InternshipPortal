@@ -70,6 +70,10 @@
                                     {
                                         <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i><span>Tổng quan<small>Số liệu, duyệt nhanh hồ sơ</small></span></a></li>
                                     }
+                                    @if (isCompany)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Company" asp-action="MyCompany"><i class="bi bi-building-gear"></i><span>Hồ sơ công ty<small>Tên, địa chỉ, website, logo</small></span></a></li>
+                                    }
                                     <li><a class="dropdown-item" asp-controller="Application" asp-action="Index"><i class="bi bi-file-earmark-person"></i><span>Quản lý ứng tuyển<small>Hồ sơ, CV, trạng thái</small></span></a></li>
                                     <li><a class="dropdown-item" asp-controller="Report" asp-action="Index"><i class="bi bi-journal-text"></i><span>Nhật ký thực tập<small>Báo cáo tuần, nhận xét</small></span></a></li>
                                     <li><a class="dropdown-item" asp-controller="Evaluation" asp-action="Index"><i class="bi bi-award"></i><span>Đánh giá &amp; Chấm điểm<small>Điểm cuối kỳ 40/60</small></span></a></li>

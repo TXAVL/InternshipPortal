@@ -63,12 +63,41 @@ public class CompanyLogoTests
     }
 
     [Fact]
-    public async Task HR_khong_tai_logo_duoc()
+    public async Task HR_sua_duoc_ho_so_va_logo_cong_ty_minh_nhung_khong_tu_duyet()
     {
-        var (companyId, hr) = _app.NewCompanyWithHr();
-        var name = _app.Query(db => db.Companies.Single(c => c.Id == companyId).CompanyName);
-        var r = await (await Client.As(_app, hr)).PostFileAsync($"/Company/Edit/{companyId}", Fields(companyId, name), "logoFile", "logo.png", Png);
+        var (companyId, hr) = _app.NewCompanyWithHr(approved: false);
+        var client = await Client.As(_app, hr);
+
+        // Menu "Hồ sơ công ty" đưa thẳng tới trang sửa công ty mình
+        var my = await client.Http.GetAsync("/Company/MyCompany");
+        Assert.Equal($"/Company/Edit/{companyId}", Client.Location(my));
+
+        var fields = Fields(companyId, "Tên mới của HR");
+        fields["Address"] = "Địa chỉ mới";
+        fields["IsApproved"] = "true"; // cố tự duyệt công ty mình
+        var r = await client.PostFileAsync($"/Company/Edit/{companyId}", fields, "logoFile", "logo.png", Png);
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+
+        var c = _app.Query(db => db.Companies.Single(x => x.Id == companyId));
+        Assert.Equal("Tên mới của HR", c.CompanyName);
+        Assert.Equal("Địa chỉ mới", c.Address);
+        Assert.NotNull(c.LogoPath);
+        Assert.False(c.IsApproved); // trạng thái duyệt vẫn do Khoa quyết định
+    }
+
+    [Fact]
+    public async Task HR_khong_sua_duoc_cong_ty_khac()
+    {
+        var (otherId, _) = _app.NewCompanyWithHr();
+        var otherName = _app.Query(db => db.Companies.Single(c => c.Id == otherId).CompanyName);
+        var (_, hr) = _app.NewCompanyWithHr();
+        var client = await Client.As(_app, hr);
+
+        Assert.True(Client.IsDenied(await client.Http.GetAsync($"/Company/Edit/{otherId}")));
+        var r = await client.PostFileAsync($"/Company/Edit/{otherId}", Fields(otherId, "Bi doi trom"), "logoFile", "logo.png", Png);
         Assert.True(Client.IsDenied(r));
-        Assert.Null(_app.Query(db => db.Companies.Single(c => c.Id == companyId).LogoPath));
+        var c = _app.Query(db => db.Companies.Single(x => x.Id == otherId));
+        Assert.Equal(otherName, c.CompanyName);
+        Assert.Null(c.LogoPath);
     }
 }

@@ -91,10 +91,26 @@ public class CompanyController : Controller
         return View(company);
     }
 
+    /// <summary>HR (Company) chỉ được sửa hồ sơ công ty của chính mình.</summary>
+    private bool CanEdit(int companyId) =>
+        User.IsInRole(Roles.Admin) || (User.IsInRole(Roles.Company) && User.GetRelatedId() == companyId);
+
+    // GET: /Company/MyCompany – HR mở nhanh trang sửa hồ sơ công ty mình
+    [Authorize(Roles = Roles.Company)]
+    public IActionResult MyCompany()
+    {
+        var id = User.GetRelatedId();
+        return id == null ? NotFound() : RedirectToAction(nameof(Edit), new { id });
+    }
+
     // GET: /Company/Edit/5
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Admin + "," + Roles.Company)]
     public async Task<IActionResult> Edit(int id)
     {
+        if (!CanEdit(id))
+        {
+            return Forbid();
+        }
         var company = await _context.Companies.FindAsync(id);
         if (company == null)
         {
@@ -105,7 +121,7 @@ public class CompanyController : Controller
     }
 
     // POST: /Company/Edit/5
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Admin + "," + Roles.Company)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Company company, IFormFile? logoFile, bool removeLogo = false)
@@ -114,12 +130,26 @@ public class CompanyController : Controller
         {
             return BadRequest();
         }
+        if (!CanEdit(id))
+        {
+            return Forbid();
+        }
 
         ModelState.Remove("JobPosts");
 
-        // Logo hiện tại lấy từ CSDL (form không gửi đường dẫn logo)
-        var oldLogo = await _context.Companies.Where(c => c.Id == id).Select(c => c.LogoPath).FirstOrDefaultAsync();
+        // Logo và trạng thái duyệt hiện tại lấy từ CSDL (form không gửi đường dẫn logo)
+        var current = await _context.Companies.Where(c => c.Id == id)
+            .Select(c => new { c.LogoPath, c.IsApproved }).FirstOrDefaultAsync();
+        if (current == null)
+        {
+            return NotFound();
+        }
+        var oldLogo = current.LogoPath;
         company.LogoPath = removeLogo ? null : oldLogo;
+        if (!User.IsInRole(Roles.Admin))
+        {
+            company.IsApproved = current.IsApproved; // HR không tự duyệt công ty mình
+        }
 
         if (ModelState.IsValid && logoFile != null)
         {

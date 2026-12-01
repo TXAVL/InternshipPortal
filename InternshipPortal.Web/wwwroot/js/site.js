@@ -1,4 +1,4 @@
-﻿// Hiệu ứng giao diện chung: header dính khi cuộn, hiện dần khi cuộn tới, đếm số, ảnh ghép chuyển động.
+// Hiệu ứng giao diện chung: header dính khi cuộn, hiện dần khi cuộn tới, đếm số, ảnh ghép chuyển động.
 (function () {
     'use strict';
 
@@ -7,7 +7,14 @@
     // ---------- 1. Header: thêm bóng + thu gọn khi đã cuộn xuống ----------
     var header = document.getElementById('siteHeader');
     if (header) {
-        var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+        // Header thu nhỏ làm trang dịch lên ~12px; nếu bật/tắt cùng một ngưỡng thì vị trí cuộn bị đẩy qua lại
+        // quanh ngưỡng => header giật liên tục. Dùng 2 ngưỡng cách xa nhau (trễ) để không lặp.
+        var scrolled = false;
+        var onScroll = function () {
+            var y = window.scrollY;
+            if (!scrolled && y > 64) { scrolled = true; header.classList.add('is-scrolled'); }
+            else if (scrolled && y < 8) { scrolled = false; header.classList.remove('is-scrolled'); }
+        };
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
     }
