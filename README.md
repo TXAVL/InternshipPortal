@@ -1,16 +1,14 @@
 # 🎓 InternshipPortal - Cổng Thông Tin Thực Tập Doanh Nghiệp
 
-Dự án Web ASP.NET Core MVC chạy **.NET 8 (LTS)** kết nối **Entity Framework Core (SQL Server / LocalDB)** và xuất báo cáo **ClosedXML**.
-
-Tương thích hoàn hảo với **Visual Studio 2022** và **SQL Server 2022 / 2019 Express**.
+Web ASP.NET Core MVC trên **.NET 8 (LTS)**, dùng **Entity Framework Core + SQL Server** và xuất Excel bằng **ClosedXML**. Chạy được với **Visual Studio 2022** và **SQL Server 2019 / 2022 Express** (hoặc LocalDB).
 
 ---
 
-## 🚀 Hướng Dẫn Chạy Dự Án (Visual Studio 2022)
+## 🚀 Chạy dự án
 
 ### 1. Cấu hình CSDL (`appsettings.json`)
-File cấu hình `appsettings.json` được đưa vào `.gitignore` để tránh xung đột cấu hình SQL giữa các thành viên.
-- Nếu clone về máy mới chưa có file `appsettings.json`, bạn chỉ cần copy từ file mẫu [appsettings.example.json](file:///c:/Users/admin/Desktop/InternshipPortal/InternshipPortal.Web/appsettings.example.json):
+`appsettings.json` nằm trong `.gitignore` để mỗi người giữ chuỗi kết nối riêng. Clone về máy mới thì copy `InternshipPortal.Web/appsettings.example.json` thành `appsettings.json` rồi sửa tên máy chủ SQL:
+
 ```json
 "ConnectionStrings": {
   "DefaultConnection": "Server=.\\SQLEXPRESS;Database=InternshipDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true",
@@ -18,39 +16,61 @@ File cấu hình `appsettings.json` được đưa vào `.gitignore` để trán
 }
 ```
 
-> **Lưu ý**: Cờ `TrustServerCertificate=True` giúp tránh lỗi mã hóa chứng chỉ SSL cục bộ trên các phiên bản SQL Server mới. Nếu máy bạn dùng **LocalDB**, chỉ cần đổi `DefaultConnection` trỏ sang chuỗi `LocalDbConnection`.
+> `TrustServerCertificate=True` tránh lỗi chứng chỉ SSL trên SQL Server bản mới. Dùng LocalDB thì đổi `DefaultConnection` sang chuỗi `LocalDbConnection`.
 
-### 2. Khởi chạy và Tự Động Tạo CSDL
-Khi bạn nhấn **F5** hoặc **Ctrl + F5** trong Visual Studio 2022 (hoặc gõ `dotnet run --project InternshipPortal.Web`):
-- Hệ thống sẽ tự động gọi `DbInitializer.Initialize(context)`.
-- Phương thức `context.Database.EnsureCreated()` sẽ **tự động tạo database `InternshipDb` trên SQL Server** (nếu chưa có).
-- Tự động sinh toàn bộ 4 bảng: `Companies`, `JobPosts`, `StudentProfiles`, `Applications`.
-- Tự động nạp sẵn dữ liệu mẫu:
-  - 2 công ty mẫu: **FPT Software** và **Viettel Solutions**.
-  - 3 tin tuyển dụng thực tập mẫu liên kết với 2 công ty.
+### 2. Chạy
+Bấm **F5** trong Visual Studio, hoặc:
+
+```powershell
+dotnet run --project InternshipPortal.Web
+```
+
+Lần chạy đầu, ứng dụng tự tạo database `InternshipDb` cùng toàn bộ bảng và nạp dữ liệu mẫu. DB cũ của các phiên bản trước được tự bổ sung bảng/cột mới, không cần xóa đi tạo lại.
+
+### 3. Tài khoản mẫu (mật khẩu chung `123456`)
+
+| Vai trò | Tài khoản | Ghi chú |
+|---|---|---|
+| Admin (Khoa) | `admin@tdu.vn` | Tổng quan, duyệt doanh nghiệp, công bố điểm, cài đặt hệ thống |
+| Doanh nghiệp | `hr@abcsoft.example` | HR của "Công ty TNHH Phần mềm ABC" (tài khoản cũ `hr@txastudio.click` được tự đổi tên) |
+| Sinh viên | `test` | Đã trúng tuyển, có 4 báo cáo tuần, điểm doanh nghiệp 8,5 chưa công bố |
+
+Dữ liệu mẫu gồm 3 công ty (FPT Software, Viettel Solutions, Công ty TNHH Phần mềm ABC) và 4 tin tuyển dụng. Admin có thể bấm **Khôi phục dữ liệu mẫu** trên trang Tổng quan để xóa hết và nạp lại (không hoàn tác được).
 
 ---
 
-## 🎨 Hướng Dẫn Dành Cho Bạn B (Phụ Trách Giao Diện HTML / CSS)
+## ✨ Chức năng chính
 
-Bạn B clone project về để làm đẹp giao diện Ngày 1:
-1. **Clone repo**: `git clone https://github.com/TXAVL/InternshipPortal.git`
-2. **Mở solution**: Mở `InternshipPortal.sln` bằng Visual Studio 2022 và bấm **F5** để web chạy và tự sinh dữ liệu mẫu.
-3. **Các file cần chỉnh sửa giao diện**:
-   - `InternshipPortal.Web/Views/Shared/_Layout.cshtml`: Bố cục chung, Header, Navbar, Footer.
-   - `InternshipPortal.Web/Views/Job/Index.cshtml`: Giao diện danh sách tin tuyển dụng, banner tìm kiếm, thẻ card việc làm.
-   - `InternshipPortal.Web/Views/Job/Detail.cshtml`: Giao diện chi tiết việc làm, thông tin công ty, popup modal nộp đơn.
-   - `InternshipPortal.Web/wwwroot/css/site.css`: Viết thêm CSS, chỉnh màu sắc, hiệu ứng nút bấm.
-4. **Nộp bài**: Sau khi hoàn thành giao diện, chỉ cần nhấp đúp file **`submit-work-day2.bat`** ở thư mục gốc để tự động build và đẩy lên nhánh `feature/day-2-auth-ui` trên GitHub (kèm tạo Pull Request vào `main`)!
+- **Sinh viên**: xem và lọc tin tuyển dụng, nộp hồ sơ kèm CV, theo dõi trạng thái, nộp báo cáo thực tập mỗi tuần (soạn bằng TXAEditor), xem điểm khi Khoa đã công bố.
+- **Doanh nghiệp**: đăng tin, duyệt hồ sơ ứng tuyển vào tin của công ty mình, xem nhanh CV, nhận xét báo cáo tuần, chấm điểm cuối kỳ.
+- **Admin (Khoa)**:
+  - Trang **Tổng quan**: 4 thẻ thống kê bấm được, **duyệt nhanh hồ sơ chờ** (Mời PV / Trúng tuyển / Từ chối), thống kê theo doanh nghiệp, báo cáo mới nộp.
+  - Duyệt doanh nghiệp, xuất Excel hồ sơ kèm điểm, công bố điểm (sửa điểm sau khi công bố sẽ tự hủy công bố).
+  - **Cài đặt hệ thống**: tên đơn vị (hiện trên trang đăng nhập và đầu trang), cho phép sinh viên tự đăng ký, thông báo toàn hệ thống, số báo cáo tuần tối thiểu trước khi chấm điểm.
+- **Giao diện**: 15 theme + theme Tết (pháo hoa bật/tắt được) trong bảng cài đặt nổi, hộp thoại/thông báo/tooltip riêng (TXA UI), dùng được trên điện thoại và máy tính.
 
-## Chạy test tự động
+---
 
-Bộ test (xUnit) chạy ứng dụng thật trên **một database tạm riêng**, tạo mới mỗi lần chạy và tự xóa khi xong. Test không đụng vào dữ liệu thật của `InternshipDb`, thư mục `uploads` hay cài đặt hệ thống.
+## 🎨 Làm giao diện và nộp bài (thành viên nhóm)
+
+1. Clone: `git clone https://github.com/TXAVL/InternshipPortal.git`, tạo `appsettings.json` như trên rồi bấm **F5**.
+2. File giao diện hay sửa:
+   - `InternshipPortal.Web/Views/Shared/_Layout.cshtml`: bố cục chung, thanh điều hướng, chân trang.
+   - `InternshipPortal.Web/Views/<Controller>/*.cshtml`: từng trang (Job, Application, Dashboard, Report, Evaluation...).
+   - `InternshipPortal.Web/wwwroot/css/site.css`: CSS, màu theo biến theme (`--accent`, `--ink`, `--line`...).
+3. Nộp bài: chạy file `submit-work-*.bat` ở thư mục gốc. Script build bản Release, đẩy lên nhánh `feature/...` và tạo Pull Request vào `main`.
+4. Trước khi làm tiếp, luôn `git pull` nhánh `main` mới nhất.
+
+---
+
+## 🧪 Chạy test tự động
+
+Bộ test xUnit (141 test) chạy ứng dụng thật trên **một database tạm riêng**, tạo mới mỗi lần chạy và tự xóa khi xong. Test không đụng vào dữ liệu thật của `InternshipDb`, thư mục `uploads` hay cài đặt hệ thống.
 
 ```powershell
 dotnet test InternshipPortal.Tests
 ```
 
-- Cần có `InternshipPortal.Web/appsettings.json` (tạo từ `appsettings.example.json`). Test lấy chuỗi kết nối từ file này và chỉ đổi tên database. Muốn dùng máy chủ khác, đặt biến môi trường `TEST_SQL_CONNECTION`.
-- Nội dung kiểm tra: phân quyền 3 vai trò và truy cập chéo giữa các công ty, đăng ký/đăng nhập, tin tuyển dụng, nộp hồ sơ và upload CV, nhật ký tuần, đánh giá và công bố điểm, xuất Excel, cài đặt hệ thống, khôi phục dữ liệu mẫu, cùng các test logic thuần.
+- Cần có `InternshipPortal.Web/appsettings.json`. Test lấy chuỗi kết nối từ file này và chỉ đổi tên database. Muốn dùng máy chủ khác, đặt biến môi trường `TEST_SQL_CONNECTION`.
+- Nội dung kiểm tra: phân quyền 3 vai trò và truy cập chéo giữa các công ty, đăng ký/đăng nhập, tin tuyển dụng, nộp hồ sơ và upload CV, duyệt hồ sơ (cả duyệt nhanh trên Tổng quan), nhật ký tuần, đánh giá và công bố điểm, xuất Excel, cài đặt hệ thống, khôi phục dữ liệu mẫu, cùng các test logic thuần.
 - Phần JavaScript (TXAEditor, bộ lọc XSS, TXA UI, theme) chưa có test tự động, cần kiểm tra tay trên trình duyệt.
