@@ -51,15 +51,13 @@ Dữ liệu mẫu gồm 3 công ty (FPT Software, Viettel Solutions, Công ty TN
 
 ---
 
-## 🎨 Làm giao diện và nộp bài (thành viên nhóm)
+## 📁 Cấu trúc thư mục
 
-1. Clone: `git clone https://github.com/TXAVL/InternshipPortal.git`, tạo `appsettings.json` như trên rồi bấm **F5**.
-2. File giao diện hay sửa:
-   - `InternshipPortal.Web/Views/Shared/_Layout.cshtml`: bố cục chung, thanh điều hướng, chân trang.
-   - `InternshipPortal.Web/Views/<Controller>/*.cshtml`: từng trang (Job, Application, Dashboard, Report, Evaluation...).
-   - `InternshipPortal.Web/wwwroot/css/site.css`: CSS, màu theo biến theme (`--accent`, `--ink`, `--line`...).
-3. Nộp bài: chạy file `submit-work-*.bat` ở thư mục gốc. Script build bản Release, đẩy lên nhánh `feature/...` và tạo Pull Request vào `main`.
-4. Trước khi làm tiếp, luôn `git pull` nhánh `main` mới nhất.
+- `InternshipPortal.Web/Controllers`: Account, Job, Application, Company, Report, Evaluation, Dashboard, Settings, StudentPortal.
+- `InternshipPortal.Web/Views`: giao diện Razor theo từng controller, bố cục chung ở `Shared/_Layout.cshtml`.
+- `InternshipPortal.Web/Data/DbInitializer.cs`: tạo CSDL, bổ sung bảng/cột mới cho DB cũ và nạp dữ liệu mẫu.
+- `InternshipPortal.Web/wwwroot`: CSS (biến theme), TXAEditor, TXA UI.
+- `InternshipPortal.Tests`: bộ test tự động.
 
 ---
 
